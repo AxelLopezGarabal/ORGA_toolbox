@@ -51,24 +51,33 @@
 
 .diagram-container-cajas {
     position: relative;
-    width: 104%;
+    left: 20px;
+    width: 100%;
     /* min-height: 500px; */
     display: flex;
     justify-content: center;
     /* align-items: flex-start; */
     /* overflow-x: auto; */
-    padding: 10px;
+    padding-top: 10px;
+    padding-left: 0px;
+    padding-bottom: 0px;
+    padding-right: 0px;
 }
 
 .container-cajas {
+    width: 100%;
+    position: relative;
+    left: 0;
     display: grid;
-    grid-template-columns: 450px 450px;
+    grid-template-columns: 50% 450px;
     justify-content: center;
 }
 
 .column-cajas {
     padding: 20px;
-    width: 450px;
+    padding-right: 0px;
+    padding-right: 0px;
+    width: 420px;
     height: 450px;
 }
 
