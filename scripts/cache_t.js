@@ -8,20 +8,41 @@ function swap(a, b){
         document.getElementById("bit-linea").style.display = "none"
     }
 }
+
+bin2hexa = (bin) => {
+    return parseInt(bin, 2).toString(16).toUpperCase();
+}
+
 function dirrections(text, tag, linea, palabra, is_direct){
     let res = [];
     let cache = {}
-    text.forEach(dir => {
+    console.log(tag, linea, palabra, tag % 4 == 0 && linea % 4 == 0 && palabra % 4 == 0)
+    if (tag % 4 == 0 && linea % 4 == 0 && palabra %4 == 0){
+        text.forEach(dir => {
+            var aux = dir.trim();
+            var temp = {
+                dir: bin2hexa(dir.trim()),
+                tag: bin2hexa(aux.substring(0, tag)),
+                linea: bin2hexa(aux.substring(tag, tag+linea)),
+                palabra: bin2hexa(aux.substring(tag+linea, tag+linea+palabra)),
+                af: is_direct? checkAFD(aux.substring(0, tag), aux.substring(tag, tag+linea), cache) : checkAFA(aux.substring(0, tag), cache)
+            }
+            res.push(temp);
+        });
+    }
+    else {
+        text.forEach(dir => {
         var aux = dir.trim();
         var temp = {
-            dir: dir,
-            tag: aux.substring(0, tag),
-            linea: aux.substring(tag, tag+linea),
-            palabra: aux.substring(tag+linea, tag+linea+palabra),
-            af: is_direct? checkAFD(aux.substring(0, tag), aux.substring(tag, tag+linea), cache) : checkAFA(aux.substring(0, tag), cache)
-        }
-        res.push(temp);
-    });
+                dir: dir,
+                tag: aux.substring(0, tag),
+                linea: aux.substring(tag, tag+linea),
+                palabra: aux.substring(tag+linea, tag+linea+palabra),
+                af: is_direct? checkAFD(aux.substring(0, tag), aux.substring(tag, tag+linea), cache) : checkAFA(aux.substring(0, tag), cache)
+            }
+            res.push(temp);
+        });
+    }
     return res;
 }
 allHexa = (text) => {
@@ -43,7 +64,6 @@ allSameLength = (text, length) => {
 }
 hexa2bin = (text) => {
     return text.map(dir => {
-        console.log(dir);
         var aux = dir.trim(); //remove 0x
         aux = aux.slice(2);
         var bin = parseInt(aux, 16).toString(2);
@@ -86,14 +106,14 @@ function populateTable(res, cabecera, is_direct){
     if(is_direct){
         cabecera.appendChild(rowHD());
         var tablaBody = document.getElementById("tabla-body");
-        res.forEach(elem => {
+        res.forEach(elem => { console.log(elem)
             tablaBody.appendChild(rowD(elem, tablaBody));
         });
     }
     else {
         cabecera.appendChild(rowHA());
         var tablaBody = document.getElementById("tabla-body");
-        res.forEach(elem => {
+        res.forEach(elem => { console.log(elem)
             tablaBody.appendChild(rowA(elem, tablaBody));
         });
     }
@@ -174,10 +194,10 @@ function checkAFD(tag, linea, cache){
 function checkAFA(tag, cache){
     if(cache[tag] == undefined){
         cache[tag] = true;
-        return "Fallo";
+        return "F";
     }
     else{
-        return "Acieto";
+        return "A";
     }
 }
 function tableCell(cell, text){
@@ -190,7 +210,7 @@ function tableCellAF(cell, text){
     cell.style.fontWaight = "bold";
     cell.style.padding = "2px 8px";
     cell.style.borderRadius = "4px";
-    if(text === 'Acieto'){
+    if(text === 'A'){
         cell.style.color = " #04d361"; 
         cell.style.background =" rgba(4, 211, 97, 0.1)" 
     }
