@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORGA toolbox</title>
+    <link rel="stylesheet" href="../styles/style_g.css">
+    <link rel="stylesheet" href="../styles/style_cache_t.css">
+</head>
+<body>
+
+    <!-- Header Principal -->
+    <header class="main-header">
+        <div class="header-left">
+            <!-- Botón Navicon (Menú Hamburguesa) -->
+            <button class="menu-button" id="menuToggle" aria-label="Abrir menú">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="header-actions">
+            <!-- Botón Modo Nocturno (Alterna entre Luna y Sol) -->
+            <button class="icon-button" id="themeToggle" aria-label="Cambiar modo de luz">
+                <!-- Icono de Luna (se muestra en modo claro) -->
+                <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <!-- Icono de Sol (se muestra en modo oscuro) -->
+                <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3>Herramientas</h3>
+            <button class="close-button" id="menuClose" aria-label="Cerrar menú">&times;</button>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="../index.html">Calculadora de Cache</a></li>
+            <li><a href="./cache_t.html">Tabla de aciertos y fallos</a></li>
+            <li><a href="./numbers.html">Sistemas de numeracion</a></li>
+            <li><a href="#">Tabla de Ejecución</a></li>
+            <li><a href="#">Seguimiento de pila</a></li>
+        </ul>
+    </nav>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <!-- fin del header -->
+    <main id="content-container">
+         <section class="hero">
+            <div class="hero-contenido">
+                 <div class="container">
+                    <h1>Sistemas de Numeración</h1>
+                    <input type="number" id="n_bits" min="1" placeholder="Ingrese el número de bits">
+                    <h3>Operaciones</h3>
+                    <div class="operaciones">   
+                        <label>
+                            <div>
+                                <input id="0" type="radio" name="operacion" value="Representacion" checked onclick="swap(1,0)">
+                                <span>
+                                    Representación de números
+                                </span>
+                            </div>
+                        </label>
+                        
+                        <label>
+                            <div>
+                                <input id="1" type="radio" name="operacion" value="Interpretacion" onclick="swap(0,1)">
+                                <span>
+                                    Interpretación de cadenas
+                                </span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div id="campo" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;">
+                        <input type="number" id="inputValue" placeholder="Ingrese un número" oninput="aplicarOperacion()">
+                    </div>
+
+                   <div id="resultado" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 20px;">
+                        <div id="bssResult" class="resultado-campo">
+                            <h4>BSS</h4>
+                            <p id="bssOutput">-</p>
+                        </div>
+                        <div id="smResult" class="resultado-campo">
+                            <h4>SM</h4>
+                            <p id="smOutput">-</p>
+                        </div>
+                        <div id="ca2Result" class="resultado-campo">
+                            <h4>Ca2</h4>
+                            <p id="ca2Output">-</p>
+                        </div>
+                        <div id="excesoResult" class="resultado-campo">
+                            <h4>Exceso</h4>
+                            <input type="number" id="inputDelta" value="0" placeholder="Ingrese el delta" oninput="aplicarOperacion()">
+                            <p id="excesoOutput">-</p>
+                        </div>
+                    </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="../scripts/sidemenu.js"></script>
+    <script src="../scripts/mode.js"></script>
+    <script src="../scripts/numbers.js"></script>
+</body>
+</html>

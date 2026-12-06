@@ -5,7 +5,7 @@ body {
 }
 
 .container {
-    width: 97vw;
+    width: 95%;
     margin: 0 auto;
     margin-top: 20px;
     padding: 30px;
@@ -30,7 +30,7 @@ h3 {
 
 /* Contenedor principal del Header */
 .main-header {
-    width: 100vw;
+    width: 97.25%;
     display: flex;
     justify-content: space-between;
     align-items: center;
