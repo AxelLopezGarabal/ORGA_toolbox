@@ -184,7 +184,7 @@ function checkAFD(tag, linea, cache){
         return "Fallo";
     }
     else if(cache[linea] == tag){
-        return "Acieto";
+        return "Acierto";
     }
     else{
         cache[linea] = tag;
@@ -194,10 +194,10 @@ function checkAFD(tag, linea, cache){
 function checkAFA(tag, cache){
     if(cache[tag] == undefined){
         cache[tag] = true;
-        return "F";
+        return "Fallo";
     }
     else{
-        return "A";
+        return "Acierto";
     }
 }
 function tableCell(cell, text){
@@ -210,7 +210,7 @@ function tableCellAF(cell, text){
     cell.style.fontWaight = "bold";
     cell.style.padding = "2px 8px";
     cell.style.borderRadius = "4px";
-    if(text === 'A'){
+    if(text == "Acierto" || text == "A"){
         cell.style.color = " #04d361"; 
         cell.style.background =" rgba(4, 211, 97, 0.1)" 
     }
