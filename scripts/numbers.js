@@ -1,6 +1,7 @@
 function swap(a, b){
     document.getElementById(a).checked = false
     document.getElementById(b).checked = true
+    document.getElementById("inputValue").value = ""
 }
 
 function aplicarOperacion() {
@@ -32,43 +33,73 @@ getNBits = () => {
 
 toBSS = (num, nBits) => {
     if(num > Math.pow(2, nBits) - 1) {
-        return "fuera de rango(max value Representable = " + (Math.pow(2, nBits) - 1) + ")";
+        return "fuera de rango(maximo valor Representable = " + (Math.pow(2, nBits) - 1) + ")";
     }
     if (num < 0) {
-        return "fuera de rango(min value Representable = 0)";
+        return "fuera de rango(minimo valor Representable = 0)";
     }
-    return num.toString(2).padStart(nBits, '0');
+    return suceciveDiv(num) + "Resultado: R_BSS(" + nBits + ")_(" + num + ") = " + num.toString(2).padStart(nBits, '0');
+}
+
+suceciveDiv = (num) => {
+    let result = "Mediante divisiones sucesivas:\n";
+    while (num > 0) {
+        result = result + num + " / " + 2 + " = " + (num % 2).toString() + "\n";
+        num = Math.floor(num / 2);
+    }
+    return result;
+}
+
+signSM = (num) => {
+    if (num >= 0) {
+        return "Dada que el numero es positivo, el bit de signo es 0 \n";
+    } else {
+        return "Dada que el numero es negativo, el bit de signo es 1 \n";
+    }
 }
 
 toSM = (num, nBits) => {
     if(num > Math.pow(2, nBits - 1) - 1) {
-        return "fuera de rango(max value Representable = " + (Math.pow(2, nBits - 1) - 1) + ")";
+        return "fuera de rango(maximo valor Representable = " + (Math.pow(2, nBits - 1) - 1) + ")";
     }
-    if (num < -Math.pow(2, nBits - 1)) {
-        return "fuera de rango(min value Representable = -" + Math.pow(2, nBits - 1) + ")";
+    if (num < (Math.pow(2, nBits - 1) - 1) * -1) {
+        return "fuera de rango(minimo valor Representable = -" + (Math.pow(2, nBits - 1) - 1) + ")";
     }
     if (num == 0) {
         return "0".padStart(nBits - 1, '0') +" || " +"1".padStart(nBits - 1, '0');
     }
     if (num > 0) {
-        return "0" + num.toString(2).padStart(nBits - 1, '0');
+        return suceciveDiv(num) + signSM(num) + "Resultado: R_SM(" + nBits + ")_(" + num + ") = " + "0" + num.toString(2).padStart(nBits - 1, '0');
     } else {
-        return "1" +  (Math.abs(num)).toString(2).padStart(nBits - 1, '0');
+        return suceciveDiv(Math.abs(num)) + signSM(num) + "Resultado: R_SM(" + nBits + ")_(" + num + ") = " + "1" +  (Math.abs(num)).toString(2).padStart(nBits - 1, '0');
     }
 }
 
 toCa2 = (num, nBits) => {
     if(num > Math.pow(2, nBits - 1) - 1) {
-        return "fuera de rango(max value Representable = " + (Math.pow(2, nBits - 1) - 1) + ")";
+        return "fuera de rango(maximo valor Representable = " + (Math.pow(2, nBits - 1) - 1) + ")";
     }
-    if (num < -Math.pow(2, nBits - 1)) {
-        return "fuera de rango(min value Representable = -" + Math.pow(2, nBits - 1) + ")";
+    if (num < (Math.pow(2, nBits - 1)) * -1) {
+        return "fuera de rango(minimo valor Representable = -" + (Math.pow(2, nBits - 1)) + ")";
     }
     if (num >= 0) {
-        return "0" + num.toString(2).padStart(nBits - 1, '0');
+        return suceciveDiv(num) + justificarComplemento(num) + "Resultado: R_CA2(" + nBits + ")_(" + num + ") = " + "0" + num.toString(2).padStart(nBits - 1, '0');
     } else {
-       let val = Math.abs(num).toString(2).padStart(nBits - 1, '0').split('').map(bit => bit === '0' ? '1' : '0').join('');
-       return complementar("1" + val);
+        let inv = Math.abs(num).toString(2).padStart(nBits, '0').split('').map(bit => bit == '0' ? '1' : '0').join('');
+       return suceciveDiv(Math.abs(num)) + justificarComplemento(num, inv)+ "\nResultado: R_CA2(" + nBits + ")_(" + num + ") = " + complementar(inv);
+    }
+}
+
+justificarComplemento = (num, inv) => {
+    if (num >= 0) {
+        return "Dado que el numero es positivo, se representa igual a BSS \n";
+    } else {
+        return "Dado que el numero es negativo, el bit de signo es 1 \n" +
+            "Se obtiene el complemento a 1 del valor absoluto del numero: \n" +
+            Math.abs(num).toString(2).padStart(getNBits() - 1, '0') + " -> " +
+            inv + "\n" +
+            "Se suma 1 al resultado anterior: \n" +
+            inv + " + 1 = " + complementar(inv) + "\n"
     }
 }
 
@@ -94,17 +125,20 @@ complementar = (bin) => {
 
 toExceso = (num, delta, nBits) => {
     if(num > Math.pow(2, nBits) - 1 -delta) {
-        return "fuera de rango(max value Representable = " + (Math.pow(2, nBits) - 1- delta) + ")";
+        return "fuera de rango(maximo valor Representable = " + (Math.pow(2, nBits) - 1- delta) + ")";
     }
     if(num < -delta) {
-        return "fuera de rango(min value Representable = "+(-delta) + ")";
+        return "fuera de rango(minimo valor Representable = "+(-delta) + ")";
     }
     if(delta === "") {
-        return num.toString(2).padStart(nBits, '0');
+        return suceciveDiv(num) + "Resultado: R_Exceso(" + nBits + ", 0)_(" + num + ") = " + num.toString(2).padStart(nBits, '0');
     }
     let adjustedNum = num + parseInt(delta);
     if (adjustedNum < 0) {
-        return "fuera de rango(min value Representable = 0 + delta)";
+        return "fuera de rango(minimo valor Representable = 0 + delta)";
     }
-    return adjustedNum.toString(2).padStart(nBits, '0');
+    return "Al numero ingresado se le suma el delta: " + num + " + " + delta + " = " + adjustedNum + "\n" +
+    "se procede a representar el numero ajustado en BSS:\n" +
+    suceciveDiv(adjustedNum) + 
+    "Resultado: R_Exceso(" + nBits + ")_(" + num + ") = " + adjustedNum.toString(2).padStart(nBits, '0');
 }

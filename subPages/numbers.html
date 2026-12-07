@@ -95,7 +95,7 @@
                         <input type="number" id="inputValue" placeholder="Ingrese un número" oninput="aplicarOperacion()">
                     </div>
 
-                    <div id="resultado" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 20px;">
+                    <div id="resultado">
                         <div id="bssResult" class="resultado-campo">
                             <h4>BSS</h4>
                             <p id="bssOutput">-</p>
@@ -110,7 +110,23 @@
                         </div>
                         <div id="excesoResult" class="resultado-campo">
                             <h4>Exceso</h4>
-                            <input type="number" id="inputDelta" value="0" placeholder="Ingrese el delta" oninput="aplicarOperacion()">
+                            <input type="number" id="inputDelta" placeholder="Ingrese el delta" oninput="aplicarOperacion()">
+                            <p id="excesoOutput">-</p>
+                        </div>
+                        <div id="bssPtFResult" class="resultado-campo">
+                            <h4>BSS</h4>
+                            <input type="number" id="inputPtFBSS" min="0" placeholder="Bits fraccionarios" oninput="aplicarOperacion()">
+                            <p id="bssOutput">-</p>
+                        </div>
+                        <div id="smPtFResult" class="resultado-campo">
+                            <h4>SM</h4>
+                            <input type="number" id="inputPtFSM" min="0" placeholder="Bits fraccionarios" oninput="aplicarOperacion()">
+                            <p id="smOutput">-</p>
+                        </div>
+                        <div id="excesoPtFResult" class="resultado-campo">
+                            <h4>Exceso</h4>
+                            <input type="number" id="inputPtFDelta" placeholder="Ingrese el delta" oninput="aplicarOperacion()">
+                            <input type="number" id="inputPtFExceso" min="0" placeholder="Bits fraccionarios" oninput="aplicarOperacion()">
                             <p id="excesoOutput">-</p>
                         </div>
                     </div>
