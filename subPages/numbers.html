@@ -96,6 +96,7 @@
                     </div>
 
                     <div id="resultado">
+                        <h4>Representaciones de sistemas de numeracion enteros</h4>
                         <div id="bssResult" class="resultado-campo">
                             <h4>BSS</h4>
                             <p id="bssOutput">-</p>
@@ -113,21 +114,22 @@
                             <input type="number" id="inputDelta" placeholder="Ingrese el delta" oninput="aplicarOperacion()">
                             <p id="excesoOutput">-</p>
                         </div>
+                        
+                        <h4>Representaciones en Punto Fijo</h4>
+                        <label for="input"> Cantidad de bits fraccionarios</label>
+                        <input type="number" id="inputPtF" min="0" placeholder="Bits fraccionarios" oninput="aplicarOperacion()">
                         <div id="bssPtFResult" class="resultado-campo">
                             <h4>BSS</h4>
-                            <input type="number" id="inputPtFBSS" min="0" placeholder="Bits fraccionarios" oninput="aplicarOperacion()">
-                            <p id="bssOutput">-</p>
+                            <p id="bssPFOutput">-</p>
                         </div>
                         <div id="smPtFResult" class="resultado-campo">
                             <h4>SM</h4>
-                            <input type="number" id="inputPtFSM" min="0" placeholder="Bits fraccionarios" oninput="aplicarOperacion()">
-                            <p id="smOutput">-</p>
+                            <p id="smPFOutput">-</p>
                         </div>
                         <div id="excesoPtFResult" class="resultado-campo">
                             <h4>Exceso</h4>
                             <input type="number" id="inputPtFDelta" placeholder="Ingrese el delta" oninput="aplicarOperacion()">
-                            <input type="number" id="inputPtFExceso" min="0" placeholder="Bits fraccionarios" oninput="aplicarOperacion()">
-                            <p id="excesoOutput">-</p>
+                            <p id="excesoPFOutput">-</p>
                         </div>
                     </div>
             </div>
