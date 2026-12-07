@@ -66,7 +66,10 @@
             <div class="hero-contenido">
                  <div class="container">
                     <h1>Sistemas de Numeración</h1>
-                    <input type="number" id="n_bits" min="1" placeholder="Ingrese el número de bits">
+                    <div class="description">
+                        <p>Con la siguiente cantidad de bits:</p>
+                        <input type="number" id="n_bits" min="1" placeholder="Cantidad de bits" oninput="aplicarOperacion()">
+                    </div>
                     <h3>Operaciones</h3>
                     <div class="operaciones">   
                         <label>
@@ -92,7 +95,7 @@
                         <input type="number" id="inputValue" placeholder="Ingrese un número" oninput="aplicarOperacion()">
                     </div>
 
-                   <div id="resultado" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 20px;">
+                    <div id="resultado" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 20px;">
                         <div id="bssResult" class="resultado-campo">
                             <h4>BSS</h4>
                             <p id="bssOutput">-</p>

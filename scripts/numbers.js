@@ -6,30 +6,68 @@ function swap(a, b){
 function aplicarOperacion() {
     let es_representacion = document.getElementById(0).checked;
     let val = document.getElementById("inputValue").value;
-    if (es_representacion) {
-        document.getElementById("bssOutput").innerText = parseInt(val, 10) < 0? "fuera de rango(min value Representable = 0)" : parseInt(val, 10).toString(2);
-        document.getElementById("smOutput").innerText = toSM(parseInt(val, 10));
-        document.getElementById("ca2Output").innerText = toCa2(parseInt(val, 10));
-        document.getElementById("excesoOutput").innerText = toExceso(parseInt(val, 10), document.getElementById("inputDelta").value);
+    if (es_representacion && val !== "") {
+        document.getElementById("bssOutput").innerText = toBSS(parseInt(val, 10), getNBits());
+        document.getElementById("smOutput").innerText = toSM(parseInt(val, 10), getNBits());
+        document.getElementById("ca2Output").innerText = toCa2(parseInt(val, 10), getNBits());
+        document.getElementById("excesoOutput").innerText = toExceso(parseInt(val, 10), getDelta(), getNBits());
     }
 }
 
-toSM = (num) => {
+getDelta = () => {
+    let delta = document.getElementById("inputDelta").value;
+    if (delta === "") {
+        return 0;
+    }
+    return parseInt(delta, 10);
+}
+
+getNBits = () => {
+    let nBits = document.getElementById("n_bits").value;
+    if (nBits === "") {
+        return 1;
+    }
+    return parseInt(nBits, 10);
+}
+
+toBSS = (num, nBits) => {
+    if(num > Math.pow(2, nBits) - 1) {
+        return "fuera de rango(max value Representable = " + (Math.pow(2, nBits) - 1) + ")";
+    }
+    if (num < 0) {
+        return "fuera de rango(min value Representable = 0)";
+    }
+    return num.toString(2).padStart(nBits, '0');
+}
+
+toSM = (num, nBits) => {
+    if(num > Math.pow(2, nBits - 1) - 1) {
+        return "fuera de rango(max value Representable = " + (Math.pow(2, nBits - 1) - 1) + ")";
+    }
+    if (num < -Math.pow(2, nBits - 1)) {
+        return "fuera de rango(min value Representable = -" + Math.pow(2, nBits - 1) + ")";
+    }
     if (num == 0) {
-        return "00 || 10";
+        return "0".padStart(nBits - 1, '0') +" || " +"1".padStart(nBits - 1, '0');
     }
     if (num > 0) {
-        return "0" + num.toString(2);
+        return "0" + num.toString(2).padStart(nBits - 1, '0');
     } else {
-        return "1" +  (Math.abs(num)).toString(2);
+        return "1" +  (Math.abs(num)).toString(2).padStart(nBits - 1, '0');
     }
 }
 
-toCa2 = (num) => {
+toCa2 = (num, nBits) => {
+    if(num > Math.pow(2, nBits - 1) - 1) {
+        return "fuera de rango(max value Representable = " + (Math.pow(2, nBits - 1) - 1) + ")";
+    }
+    if (num < -Math.pow(2, nBits - 1)) {
+        return "fuera de rango(min value Representable = -" + Math.pow(2, nBits - 1) + ")";
+    }
     if (num >= 0) {
-        return "0" + num.toString(2);
+        return "0" + num.toString(2).padStart(nBits - 1, '0');
     } else {
-       let val = Math.abs(num).toString(2).split('').map(bit => bit === '0' ? '1' : '0').join('');
+       let val = Math.abs(num).toString(2).padStart(nBits - 1, '0').split('').map(bit => bit === '0' ? '1' : '0').join('');
        return complementar("1" + val);
     }
 }
@@ -54,13 +92,19 @@ complementar = (bin) => {
     return result;
 }
 
-toExceso = (num, delta) => {
+toExceso = (num, delta, nBits) => {
+    if(num > Math.pow(2, nBits) - 1 -delta) {
+        return "fuera de rango(max value Representable = " + (Math.pow(2, nBits) - 1- delta) + ")";
+    }
+    if(num < -delta) {
+        return "fuera de rango(min value Representable = "+(-delta) + ")";
+    }
     if(delta === "") {
-        return num.toString(2);
+        return num.toString(2).padStart(nBits, '0');
     }
     let adjustedNum = num + parseInt(delta);
     if (adjustedNum < 0) {
         return "fuera de rango(min value Representable = 0 + delta)";
     }
-    return adjustedNum.toString(2);
+    return adjustedNum.toString(2).padStart(nBits, '0');
 }
