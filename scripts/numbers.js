@@ -29,7 +29,10 @@ function aplicarOperacion() {
             document.getElementById("bssOutput").innerText = fromBSS(val, getNBits());
             document.getElementById("smOutput").innerText = fromSM(val, getNBits());
             document.getElementById("ca2Output").innerText = fromCa2(val, getNBits());
-            document.getElementById("excesoOutput").innerText = fromExceso(val,  getDelta(), getNBits()); 
+            document.getElementById("excesoOutput").innerText = fromExceso(val,  getDelta(), getNBits());
+            document.getElementById("bssPFOutput").innerText = fromBSSPF(val, getNBits(), getBitsF("inputPtF"));
+            document.getElementById("smPFOutput").innerText = fromSMPF(val, getNBits(), getBitsF("inputPtF"));
+            document.getElementById("excesoPFOutput").innerText = fromExcesoPF(val, getNBits(), getDeltaPF(), getBitsF("inputPtF"));
         }
     }
 }
@@ -48,7 +51,7 @@ getDelta = () => {
 }
 
 getBitsF = (id) => {
-    return (document.getElementById(id).value === "") ? "" : parseFloat(document.getElementById(id).value, 10);
+    return (document.getElementById(id).value === "") ? 0 : parseFloat(document.getElementById(id).value, 10);
 }
 
 getDeltaPF = () => {
@@ -346,3 +349,51 @@ fromExceso = (chain, delta, nBits) => {
     result.push("Teorema: " + teorema, result.join("\n"), "Aplicado: " + aplicado + " - " + delta, result.join("\n"));
     return result.push("Resultado: " + (parseInt(chain, 2).toString(10) - delta)), result.join("\n");
 };
+
+fromBSSPF = (chain, nBits, bitsF) => {
+    let result = [];
+    let teorema = "";
+    let aplicado = "";
+    Array.from(chain.toString(2)).forEach((bit, index) => {
+        teorema += bit + " * 2^" + (nBits - index - 1) + " + ";
+        if (bit === '1') {
+            aplicado += Math.pow(2, (nBits - index - 1)) + " + ";
+        }
+    });
+    teorema = teorema.slice(0, -3);
+    aplicado = aplicado.slice(0, -3);
+    result.push("Teorema: " + teorema, result.join("\n"), "Aplicado: (" + aplicado  + ") / 2^" + bitsF, result.join("\n"));
+    return result.push("Resultado: " + parseInt(chain, 2).toString(10) / Math.pow(2, bitsF)), result.join("\n");
+}
+fromSMPF =(chain, nBits, bitsF) => {
+    let result = [];
+    let teorema = "";
+    let aplicado = "";
+    let signo = chain[0] === '1' ? -1 : 1;
+
+    Array.from(chain.slice(1).toString(2)).forEach((bit, index) => {
+        teorema += bit + " * 2^" + (nBits - index - 2) + " + ";
+        if (bit === '1') {
+            aplicado += Math.pow(2, (nBits - index - 2)) + " + ";
+        }
+    });
+    teorema = "(-1)^" + chain[0] + " * (" + teorema.slice(0, -3) + ")";
+    aplicado = signo + " * (" + aplicado.slice(0, -3) + ")";
+    result.push("Teorema: " + teorema, result.join("\n"), "Aplicado: (" + aplicado + ") / 2^" + bitsF, result.join("\n"));
+    return result.push("Resultado: " + (signo * parseInt(chain.slice(1), 2).toString(10)) / Math.pow(2, bitsF)), result.join("\n");
+}
+fromExcesoPF = (chain, nBits, delta, bitsF) => {
+    let result = [];
+    let teorema = "";
+    let aplicado = "";
+    Array.from(chain.toString(2)).forEach((bit, index) => {
+        teorema += bit + " * 2^" + (nBits - index - 1) + " + ";
+        if (bit === '1') {
+            aplicado += Math.pow(2, (nBits - index - 1)) + " + ";
+        }
+    });
+    teorema = teorema.slice(0, -3);
+    aplicado = aplicado.slice(0, -3);
+    result.push("Teorema: " + teorema, result.join("\n"), "Aplicado: (" + aplicado + " - " + delta + ") / 2^"+ bitsF, result.join("\n"));
+    return result.push("Resultado: " + (parseInt(chain, 2).toString(10) - delta) / Math.pow(2, bitsF)), result.join("\n");
+}
