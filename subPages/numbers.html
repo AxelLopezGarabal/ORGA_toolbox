@@ -67,8 +67,6 @@
                  <div class="container">
                     <h1>Sistemas de Numeración</h1>
                     <div class="description">
-                        <p>Con la siguiente cantidad de bits:</p>
-                        <input type="number" id="n_bits" min="1" placeholder="Cantidad de bits" oninput="aplicarOperacion()">
                     </div>
                     <h3>Operaciones</h3>
                     <div class="operaciones">   
@@ -92,45 +90,23 @@
                     </div>
 
                     <div id="campo" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;">
+                        <select name="sist" id="systems" onchange="changeInputs()">
+                            <option value="BSS">BSS</option>
+                            <option value="SM">SM</option>
+                            <option value="Ca2">Ca2</option>
+                            <option value="Exc">Exc</option>
+                            <option value="BSSPF">BSS(PF)</option>
+                            <option value="SMPF">SM(PF)</option>
+                            <option value="ExcPF">Exc(PF)</option>
+                        </select>
+                        <input type="number" id="n_bits" min="1" placeholder="Cantidad de bits" oninput="aplicarOperacion()">
+                        <input type="number" id="inputDelta" placeholder="Ingrese el delta" style="display: none" oninput="aplicarOperacion()">
+                        <input type="number" id="inputPtF" min="0" placeholder="Bits fraccionarios" style="display: none" oninput="aplicarOperacion()">
                         <input type="number" id="inputValue" placeholder="Ingrese un número" oninput="aplicarOperacion()">
                     </div>
 
                     <div id="resultado">
-                        <h4>Representaciones de sistemas de numeracion enteros</h4>
-                        <div id="bssResult" class="resultado-campo">
-                            <h4>BSS</h4>
-                            <p id="bssOutput">-</p>
-                        </div>
-                        <div id="smResult" class="resultado-campo">
-                            <h4>SM</h4>
-                            <p id="smOutput">-</p>
-                        </div>
-                        <div id="ca2Result" class="resultado-campo">
-                            <h4>Ca2</h4>
-                            <p id="ca2Output">-</p>
-                        </div>
-                        <div id="excesoResult" class="resultado-campo">
-                            <h4>Exceso</h4>
-                            <input type="number" id="inputDelta" placeholder="Ingrese el delta" oninput="aplicarOperacion()">
-                            <p id="excesoOutput">-</p>
-                        </div>
                         
-                        <h4>Representaciones en Punto Fijo</h4>
-                        <label for="input"> Cantidad de bits fraccionarios</label>
-                        <input type="number" id="inputPtF" min="0" placeholder="Bits fraccionarios" oninput="aplicarOperacion()">
-                        <div id="bssPtFResult" class="resultado-campo">
-                            <h4>BSS</h4>
-                            <p id="bssPFOutput">-</p>
-                        </div>
-                        <div id="smPtFResult" class="resultado-campo">
-                            <h4>SM</h4>
-                            <p id="smPFOutput">-</p>
-                        </div>
-                        <div id="excesoPtFResult" class="resultado-campo">
-                            <h4>Exceso</h4>
-                            <input type="number" id="inputPtFDelta" placeholder="Ingrese el delta" oninput="aplicarOperacion()">
-                            <p id="excesoPFOutput">-</p>
-                        </div>
                     </div>
             </div>
         </section>

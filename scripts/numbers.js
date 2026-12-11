@@ -4,44 +4,113 @@ function swap(a, b){
     document.getElementById("inputValue").value = ""
 }
 
+changeInputs = () => {
+    switch (document.getElementById("systems").value) {
+        case "Exc":
+            document.getElementById("inputDelta").style.display = "block"
+            break;
+        case "BSSPF":
+            document.getElementById("inputDelta").style.display = "none"
+            document.getElementById("inputPtF").style.display = "block"
+            break;
+        case "SMPF":
+            document.getElementById("inputDelta").style.display = "none"
+            document.getElementById("inputPtF").style.display = "block"
+            break;
+        case "ExcPF":
+            document.getElementById("inputDelta").style.display = "block"
+            document.getElementById("inputPtF").style.display = "block"
+            break;
+        default:
+            document.getElementById("inputDelta").style.display = "none"
+            document.getElementById("inputPtF").style.display = "none"
+            break;
+    }
+}
+
+function representar(value) {
+    switch (document.getElementById("systems").value) {
+        case "BSS":
+            return toBSS(parseInt(value, 10), getNBits());
+        case "SM":
+            return toSM(parseInt(value, 10), getNBits());
+        case "Ca2":
+            return toCa2(parseInt(value, 10), getNBits());
+        case "Exc":
+            return toExceso(parseInt(value, 10), getNBits());
+        case "BSSPF":
+            return toPFBSS(parseInt(value, 10), getNBits());
+        case "SMPF":
+            return toPFSM(parseInt(value, 10), getNBits());
+        case "ExcPF":
+            return toPFExceso(parseInt(value, 10), getNBits());
+        }
+}
+
+function interpretar(value){
+    switch (document.getElementById("systems").value) {
+        case "BSS":
+            return fromBSS(value, getNBits());
+        case "SM":
+            return fromSM(value, getNBits());
+        case "Ca2":
+            return fromCa2(value, getNBits());
+        case "Exc":
+            return fromExceso(value,  getDelta(), getNBits());
+        case "BSSPF":
+            return fromBSSPF(value, getNBits(), getBitsF("inputPtF"));
+        case "SMPF":
+            return fromSMPF(value, getNBits(), getBitsF("inputPtF"));
+        case "ExcPF":
+            return fromExcesoPF(value, getNBits(), getDeltaPF(), getBitsF("inputPtF"));
+    }
+}
+
 function aplicarOperacion() {
     let es_representacion = document.getElementById(0).checked;
     let val = document.getElementById("inputValue").value;
     if (es_representacion && val !== "") {
-        if (!/^-?\d+$/.test(val)) {
-            alert("Por favor ingrese un numero entero valido");
-            return;
-        }
-        document.getElementById("bssOutput").innerText = toBSS(parseInt(val, 10), getNBits());
-        document.getElementById("smOutput").innerText = toSM(parseInt(val, 10), getNBits());
-        document.getElementById("ca2Output").innerText = toCa2(parseInt(val, 10), getNBits());
-        document.getElementById("excesoOutput").innerText = toExceso(parseInt(val, 10), getDelta(), getNBits());
-        document.getElementById("bssPFOutput").innerText = toPFBSS(parseFloat(val), getNBits());
-        document.getElementById("smPFOutput").innerText = toPFSM(parseFloat(val), getNBits());
-        document.getElementById("excesoPFOutput").innerText = toPFExceso(parseFloat(val), getDeltaPF(), getNBits());
+        let details = document.createElement("details");
+        let summary = document.createElement("summary")
+        summary.textContent = "Desarrollo"
+        details.appendChild(summary)
+        details.appendChild(createResultList(representar(val)));
+        const resultado = document.getElementById("resultado");
+        resultado.insertBefore(details, resultado.firstChild);;
     }
-    else if (!es_representacion && val !== "") {//check if the input is a valid binary number
-        if (!/^[01]+$/.test(val)) {
+    else if (!es_representacion && val !== "" && val.length == getNBits()) {//check if the input is a valid binary number
+        if (!/^[01]+$/.test(val) || val.length > getNBits()) {
             alert("Por favor ingrese un numero binario valido");
             return;
         }
-        if (val.length == getNBits()) {
-            document.getElementById("bssOutput").innerText = fromBSS(val, getNBits());
-            document.getElementById("smOutput").innerText = fromSM(val, getNBits());
-            document.getElementById("ca2Output").innerText = fromCa2(val, getNBits());
-            document.getElementById("excesoOutput").innerText = fromExceso(val,  getDelta(), getNBits());
-            document.getElementById("bssPFOutput").innerText = fromBSSPF(val, getNBits(), getBitsF("inputPtF"));
-            document.getElementById("smPFOutput").innerText = fromSMPF(val, getNBits(), getBitsF("inputPtF"));
-            document.getElementById("excesoPFOutput").innerText = fromExcesoPF(val, getNBits(), getDeltaPF(), getBitsF("inputPtF"));
-        }
+        let details = document.createElement("details");
+        let summary = document.createElement("summary")
+        summary.textContent = "Desarrollo"
+        details.appendChild(summary)
+        details.appendChild(createResultList(interpretar(val)));
+        const resultado = document.getElementById("resultado");
+        resultado.insertBefore(details, resultado.firstChild);
     }
+}
+
+createResultList = (result) => {
+    let ul = document.createElement("ul");
+    result.forEach(item => {
+        let li = document.createElement("li");
+        if (Array.isArray(item)) {
+            li.appendChild(createResultList(item));
+        } else {
+            li.textContent = item;
+        }
+        ul.appendChild(li);
+    });
+    return ul;
 }
 
 //AUXILIARES
 is_float = (n) => {
   return typeof n === 'number' && !Number.isInteger(n) && !Number.isNaN(n);
 }
-
 getDelta = () => {
     let delta = document.getElementById("inputDelta").value;
     if (delta === "") {
@@ -49,11 +118,9 @@ getDelta = () => {
     }
     return parseInt(delta, 10);
 }
-
 getBitsF = (id) => {
     return (document.getElementById(id).value === "") ? 0 : parseFloat(document.getElementById(id).value, 10);
 }
-
 getDeltaPF = () => {
     let delta = document.getElementById("inputPtFDelta").value;
     if (delta === "") {
@@ -61,7 +128,6 @@ getDeltaPF = () => {
     }
     return parseInt(delta, 10);
 }
-
 getNBits = () => {
     let nBits = document.getElementById("n_bits").value;
     if (nBits === "") {
@@ -69,16 +135,14 @@ getNBits = () => {
     }
     return parseInt(nBits, 10);
 }
-
 suceciveDiv = (num) => {
-    let result = "Mediante divisiones sucesivas:\n";
+    let result = ["Mediante divisiones sucesivas:\n"];
     while (num > 0) {
-        result = result + num + " / " + 2 + " = " + (num % 2).toString() + "\n";
+        result.push(num + " / " + 2 + " = " + (num % 2).toString() + "\n")
         num = Math.floor(num / 2);
     }
     return result;
 }
-
 signSM = (num) => {
     if (num >= 0) {
         return "Dada que el numero es positivo, el bit de signo es 0 \n";
@@ -86,7 +150,6 @@ signSM = (num) => {
         return "Dada que el numero es negativo, el bit de signo es 1 \n";
     }
 }
-
 justificarComplemento = (num, inv) => {
     if (num >= 0) {
         return "Dado que el numero es positivo, se representa igual a BSS \n";
@@ -99,7 +162,6 @@ justificarComplemento = (num, inv) => {
             inv + " + 1 = " + complementar(inv) + "\n"
     }
 }
-
 complementar = (bin) => {
     let carry = 1;
     let result = '';
@@ -124,65 +186,71 @@ complementar = (bin) => {
 
 toBSS = (num, nBits) => {
     if(num > Math.pow(2, nBits) - 1) {
-        return "fuera de rango(maximo valor Representable = " + (Math.pow(2, nBits) - 1) + ")";
+        return ["fuera de rango(maximo valor Representable = " + (Math.pow(2, nBits) - 1) + ")"];
     }
     if (num < 0) {
-        return "fuera de rango(minimo valor Representable = 0)";
+        return ["fuera de rango(minimo valor Representable = 0)"];
     }
-    return suceciveDiv(num) + "Resultado: R_BSS(" + nBits + ")_(" + num + ") = " + num.toString(2).padStart(nBits, '0');
+    return [suceciveDiv(num), "Resultado: R_BSS(" + nBits + ")_(" + num + ") = " + num.toString(2).padStart(nBits, '0')];
 }
-
 toSM = (num, nBits) => {
     if(num > Math.pow(2, nBits - 1) - 1) {
-        return "fuera de rango(maximo valor Representable = " + (Math.pow(2, nBits - 1) - 1) + ")";
+        return ["fuera de rango(maximo valor Representable = " + (Math.pow(2, nBits - 1) - 1) + ")"];
     }
     if (num < (Math.pow(2, nBits - 1) - 1) * -1) {
-        return "fuera de rango(minimo valor Representable = -" + (Math.pow(2, nBits - 1) - 1) + ")";
+        return ["fuera de rango(minimo valor Representable = -" + (Math.pow(2, nBits - 1) - 1) + ")"];
     }
     if (num == 0) {
-        return "0".padStart(nBits - 1, '0') +" || " +"1".padStart(nBits - 1, '0');
+        return ["Resultado: R_SM(" + nBits + ")_(" + num + ") = " + "0" + num.toString(2).padStart(nBits - 1, '0')
+        +" || " +
+        "Resultado: R_SM(" + nBits + ")_(" + num + ") = " + "1" +  (Math.abs(num)).toString(2).padStart(nBits - 1, '0')];
     }
     if (num > 0) {
-        return suceciveDiv(num) + signSM(num) + "Resultado: R_SM(" + nBits + ")_(" + num + ") = " + "0" + num.toString(2).padStart(nBits - 1, '0');
+        return [suceciveDiv(num),
+            signSM(num), 
+            "Resultado: R_SM(" + nBits + ")_(" + num + ") = " + "0" + num.toString(2).padStart(nBits - 1, '0')];
     } else {
-        return suceciveDiv(Math.abs(num)) + signSM(num) + "Resultado: R_SM(" + nBits + ")_(" + num + ") = " + "1" +  
-        (Math.abs(num)).toString(2).padStart(nBits - 1, '0');
+        return [suceciveDiv(Math.abs(num)), 
+            signSM(num), 
+            "Resultado: R_SM(" + nBits + ")_(" + num + ") = " + "1" +  (Math.abs(num)).toString(2).padStart(nBits - 1, '0')];
     }
 }
-
 toCa2 = (num, nBits) => {
     if(num > Math.pow(2, nBits - 1) - 1) {
-        return "fuera de rango(maximo valor Representable = " + (Math.pow(2, nBits - 1) - 1) + ")";
+        return ["fuera de rango(maximo valor Representable = " + (Math.pow(2, nBits - 1) - 1) + ")"];
     }
     if (num < (Math.pow(2, nBits - 1)) * -1) {
-        return "fuera de rango(minimo valor Representable = -" + (Math.pow(2, nBits - 1)) + ")";
+        return ["fuera de rango(minimo valor Representable = -" + (Math.pow(2, nBits - 1)) + ")"];
     }
     if (num >= 0) {
-        return suceciveDiv(num) + justificarComplemento(num) + "Resultado: R_CA2(" + nBits + ")_(" + num + ") = " + "0" + num.toString(2).padStart(nBits - 1, '0');
+        return [suceciveDiv(num), 
+            justificarComplemento(num), 
+            "Resultado: R_CA2(" + nBits + ")_(" + num + ") = " + "0" + num.toString(2).padStart(nBits - 1, '0')];
     } else {
         let inv = Math.abs(num).toString(2).padStart(nBits, '0').split('').map(bit => bit == '0' ? '1' : '0').join('');
-       return suceciveDiv(Math.abs(num)) + justificarComplemento(num, inv)+ "\nResultado: R_CA2(" + nBits + ")_(" + num + ") = " + complementar(inv);
+        return [suceciveDiv(Math.abs(num)), 
+            justificarComplemento(num, inv)+ "\n",
+            "Resultado: R_CA2(" + nBits + ")_(" + num + ") = " + complementar(inv)];
     }
 }
-
 toExceso = (num, delta, nBits) => {
     if(num > Math.pow(2, nBits) - 1 -delta) {
-        return "fuera de rango(maximo valor Representable = " + (Math.pow(2, nBits) - 1- delta) + ")";
+        return ["fuera de rango(maximo valor Representable = " + (Math.pow(2, nBits) - 1- delta) + ")"];
     }
     if(num < -delta) {
-        return "fuera de rango(minimo valor Representable = "+(-delta) + ")";
+        return ["fuera de rango(minimo valor Representable = "+(-delta) + ")"];
     }
     if(delta === "") {
-        return suceciveDiv(num) + "Resultado: R_Exceso(" + nBits + ", 0)_(" + num + ") = " + num.toString(2).padStart(nBits, '0');
+        return [suceciveDiv(num), "Resultado: R_Exceso(" + nBits + ", 0)_(" + num + ") = " + num.toString(2).padStart(nBits, '0')];
     }
     let adjustedNum = num + parseInt(delta);
     if (adjustedNum < 0) {
-        return "fuera de rango(minimo valor Representable = 0 + delta)";
+        return ["fuera de rango(minimo valor Representable = 0 + delta)"];
     }
-    return "Al numero ingresado se le suma el delta: " + num + " + " + delta + " = " + adjustedNum + "\n" +
-    "se procede a representar el numero ajustado en BSS:\n" +
-    suceciveDiv(adjustedNum) + 
-    "Resultado: R_Exceso(" + nBits + ")_(" + num + ") = " + adjustedNum.toString(2).padStart(nBits, '0');
+    return ["Al numero ingresado se le suma el delta: " + num + " + " + delta + " = " + adjustedNum + "\n",
+    "se procede a representar el numero ajustado en BSS:\n",
+    suceciveDiv(adjustedNum),
+    "Resultado: R_Exceso(" + nBits + ")_(" + num + ") = " + adjustedNum.toString(2).padStart(nBits, '0')];
 }
 
 // PTO. Fijo
@@ -191,106 +259,103 @@ toPFBSS = (num, nBits) => {
     if (getBitsF("inputPtF") != "" && getBitsF("inputPtF") <= nBits) {
         let bitsF = getBitsF("inputPtF");
         if (num > (Math.pow(2, nBits) - 1) / Math.pow(2, bitsF)) {
-            return "fuera de rango(maximo valor Representable = " + ((Math.pow(2, nBits) - 1) / Math.pow(2, bitsF)) + ")";
+            return ["fuera de rango(maximo valor Representable = " + ((Math.pow(2, nBits) - 1) / Math.pow(2, bitsF)) + ")"];
         }
         if (num < 0) {
-            return "fuera de rango(minimo valor Representable = 0)";
+            return ["fuera de rango(minimo valor Representable = 0)"];
         }
-        return "Al numero ingresado se le multiplica por 2^" + bitsF + ": " + num + " * 2^" + bitsF + " = " + (num * Math.pow(2, bitsF)) + "\n" +
-        (is_float((num * Math.pow(2, getBitsF("inputPtF")))) ? "El resultado debe ser redondeado a " + Math.round(num * Math.pow(2, getBitsF("inputPtF"))) + "\n" : "") +
-        "se procede a representar el numero ajustado en BSS:\n" +
-        suceciveDiv(Math.round(num * Math.pow(2, getBitsF("inputPtF")))) + 
-        "Resultado: R_PFBSS(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") = " +
-        Math.round(num * Math.pow(2, getBitsF("inputPtF"))).toString(2).padStart(nBits, '0');
+        return ["Al numero ingresado se le multiplica por 2^" + bitsF + ": " + num + " * 2^" + bitsF + " = " + (num * Math.pow(2, bitsF)) + "\n",
+        (is_float((num * Math.pow(2, getBitsF("inputPtF")))) ? "El resultado debe ser redondeado a " + Math.round(num * Math.pow(2, getBitsF("inputPtF"))) + "\n" : ""),
+        "se procede a representar el numero ajustado en BSS:\n",
+        suceciveDiv(Math.round(num * Math.pow(2, getBitsF("inputPtF")))),
+        "Resultado: R_BSS(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") = " + 
+        Math.round(num * Math.pow(2, getBitsF("inputPtF"))).toString(2).padStart(nBits, '0')];
     }
     return "-";
 }
-
 toPFSM = (num, nBits) => {
     if (getBitsF("inputPtF") != "" && getBitsF("inputPtF") <= nBits) {
         if(num > (Math.pow(2, nBits - 1) - 1) / Math.pow(2, getBitsF("inputPtF"))) {
-            return "fuera de rango(maximo valor Representable = " + (Math.pow(2, nBits - 1) - 1) / Math.pow(2, getBitsF("inputPtF")) + ")";
+            return ["fuera de rango(maximo valor Representable = " + (Math.pow(2, nBits - 1) - 1) / Math.pow(2, getBitsF("inputPtF")) + ")"];
         }
         if (num < (Math.pow(2, nBits - 1) - 1) / Math.pow(2, getBitsF("inputPtF")) * -1) {
-            return "fuera de rango(minimo valor Representable = -" + (Math.pow(2, nBits - 1) - 1) / Math.pow(2, getBitsF("inputPtF")) + ")";
+            return ["fuera de rango(minimo valor Representable = -" + (Math.pow(2, nBits - 1) - 1) / Math.pow(2, getBitsF("inputPtF")) + ")"];
         }
         if (num == 0) {
-            return "0".padStart(nBits - 1, '0') +" || " +"1".padStart(nBits - 1, '0');
+            return ["Resultado: R_SM(" + nBits + ", " + getBitsF("inputPtF") +")_(" + num + ") = " + "0" + num.toString(2).padStart(nBits - 1, '0')
+        +" || " +
+        "Resultado: R_SM(" + nBits + ", " + getBitsF("inputPtF") +")_(" + num + ") = " + "1" +  (Math.abs(num)).toString(2).padStart(nBits - 1, '0')];
         }
         if (num > 0) {
-            return "Para representar el numero ingresado, se multiplica por 2^" + getBitsF("inputPtF") + ": " + num + " * 2^" + getBitsF("inputPtF") + " = " + (num * Math.pow(2, getBitsF("inputPtF"))) + "\n" +
+            return ["Para representar el numero ingresado, se multiplica por 2^" + getBitsF("inputPtF") + ": " + num + " * 2^" + getBitsF("inputPtF") + " = " + (num * Math.pow(2, getBitsF("inputPtF"))) + "\n",
             (is_float((num * Math.pow(2, getBitsF("inputPtF")))) ? "El resultado debe ser redondeado a " + Math.round(num * Math.pow(2, getBitsF("inputPtF"))) + "\n" : "") +
-            "se procede a representar el numero ajustado en SM:\n" +
-            suceciveDiv(Math.round(num * Math.pow(2, getBitsF("inputPtF")))) + 
+            "se procede a representar el numero ajustado en SM:\n",
+            suceciveDiv(Math.round(num * Math.pow(2, getBitsF("inputPtF")))),
             "Resultado: R_PFSM(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") = " +
-            "0" +  Math.round(num * Math.pow(2, getBitsF("inputPtF"))).toString(2).padStart(nBits - 1, '0');
+            "0" +  Math.round(num * Math.pow(2, getBitsF("inputPtF"))).toString(2).padStart(nBits - 1, '0')];
         } else {
-            return "Para representar el numero ingresado, se multiplica por 2^" + getBitsF("inputPtF") + ": " + num + " * 2^" + getBitsF("inputPtF") + " = " + (num * Math.pow(2, getBitsF("inputPtF"))) + "\n" +
-            (is_float((num * Math.pow(2, getBitsF("inputPtF")))) ? "El resultado debe ser redondeado a " + Math.round(num * Math.pow(2, getBitsF("inputPtF"))) + "\n" : "") +
-            "se procede a representar el numero ajustado en SM:\n" +
-            suceciveDiv(Math.abs(Math.round(num * Math.pow(2, getBitsF("inputPtF"))))) + 
-            "Resultado: R_PFSM(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") = " +
-            "1" +  Math.abs(Math.round(num * Math.pow(2, getBitsF("inputPtF")))).toString(2).padStart(nBits - 1, '0');
+            return ["Para representar el numero ingresado, se multiplica por 2^" + getBitsF("inputPtF") + ": " + num + " * 2^" + getBitsF("inputPtF") + " = " + (num * Math.pow(2, getBitsF("inputPtF"))) + "\n",
+            (is_float((num * Math.pow(2, getBitsF("inputPtF")))) ? "El resultado debe ser redondeado a " + Math.round(num * Math.pow(2, getBitsF("inputPtF"))) + "\n" : ""),
+            "se procede a representar el numero ajustado en SM:\n",
+            suceciveDiv(Math.abs(Math.round(num * Math.pow(2, getBitsF("inputPtF"))))),
+            "Resultado: R_SM(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") = " +
+            "1" +  Math.abs(Math.round(num * Math.pow(2, getBitsF("inputPtF")))).toString(2).padStart(nBits - 1, '0')];
         }
     }
     return "-";
 }
-
 toPFExceso = (num, delta, nBits) => {
     if (getBitsF("inputPtF") != "" && getBitsF("inputPtF") <= nBits) {
         let bitsF = getBitsF("inputPtF");
         if(num > (Math.pow(2, nBits) - 1 -delta) / Math.pow(2, bitsF)) {
-            return "fuera de rango(maximo valor Representable = " + ((Math.pow(2, nBits) - 1- delta) / Math.pow(2, bitsF)) + ")";
+            return ["fuera de rango(maximo valor Representable = " + ((Math.pow(2, nBits) - 1- delta) / Math.pow(2, bitsF)) + ")"];
         }
         if(num < (-delta)) {
-            return "fuera de rango(minimo valor Representable = "+(-delta) + ")";
+            return ["fuera de rango(minimo valor Representable = "+(-delta) + ")"];
         }
         if(delta === "") {
-            return "Para representar el numero ingresado, se multiplica por 2^" + getBitsF("inputPtF") + ": " + num + " * 2^" + getBitsF("inputPtF") + " = " + (num * Math.pow(2, getBitsF("inputPtF"))) + "\n" +
+            return ["Para representar el numero ingresado, se multiplica por 2^" + getBitsF("inputPtF") + ": " + num + " * 2^" + getBitsF("inputPtF") + " = " + (num * Math.pow(2, getBitsF("inputPtF"))) + "\n",
             (is_float((num * Math.pow(2, getBitsF("inputPtF")))) ? "El resultado debe ser redondeado a " + Math.round(num * Math.pow(2, getBitsF("inputPtF"))) + "\n" : "") +
-            "se procede a representar el numero ajustado en BSS:\n" +
-            suceciveDiv(Math.round(num * Math.pow(2, getBitsF("inputPtF")))) + 
+            "se procede a representar el numero ajustado en BSS:\n",
+            suceciveDiv(Math.round(num * Math.pow(2, getBitsF("inputPtF")))),
             "Resultado: R_PFBSS(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") = " +
-            Math.round(num * Math.pow(2, getBitsF("inputPtF"))).toString(2).padStart(nBits, '0');
+            Math.round(num * Math.pow(2, getBitsF("inputPtF"))).toString(2).padStart(nBits, '0')];
         }
         let adjustedNum = (num + delta) * Math.pow(2, getBitsF("inputPtF"));
         if (adjustedNum < 0) {
-            return "fuera de rango(minimo valor Representable = 0 + delta)";
+            return ["fuera de rango(minimo valor Representable = 0 + delta)"];
         }
-        return "Al numero ingresado se le suma el delta: " + num + " + " + delta + " = " + (num + delta).toFixed(2) + "\n" +
-        "Luego se multiplica por 2^" + getBitsF("inputPtF") + ": " + (num + delta).toFixed(2) + " * 2^" + getBitsF("inputPtF") + " = " + adjustedNum.toFixed(2) + "\n" +
-        (is_float(adjustedNum) ? "El resultado debe ser redondeado a " + Math.round(adjustedNum) + "\n" : "") +
-        "se procede a representar el numero ajustado en BSS:\n" +
-        suceciveDiv(Math.round(adjustedNum)) + 
-        "Resultado: R_PFExceso(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") = " +
-        Math.round(adjustedNum).toString(2).padStart(nBits, '0');
+        return ["Al numero ingresado se le suma el delta: " + num + " + " + delta + " = " + (num + delta).toFixed(2) + "\n",
+        "Luego se multiplica por 2^" + getBitsF("inputPtF") + ": " + (num + delta).toFixed(2) + " * 2^" + getBitsF("inputPtF") + " = " + adjustedNum.toFixed(2) + "\n",
+        (is_float(adjustedNum) ? "El resultado debe ser redondeado a " + Math.round(adjustedNum) + "\n" : ""),
+        "se procede a representar el numero ajustado en BSS:\n",
+        suceciveDiv(Math.round(adjustedNum)),
+        "Resultado: R_Exceso(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") = " +
+        Math.round(adjustedNum).toString(2).padStart(nBits, '0')];
     }
     return "-";
 }
 
 // interpretacion
 fromBSS = (chain, nBits) => {
-    let result = [];
     let teorema = "";
     let aplicado = "";
-    Array.from(chain.toString(2)).forEach((bit, index) => {
+    chain.split('').forEach((bit, index) => {
         teorema += bit + " * 2^" + (nBits - index - 1) + " + ";
         if (bit === '1') {
             aplicado += Math.pow(2, (nBits - index - 1)) + " + ";
         }
     });
     teorema = teorema.slice(0, -3);
-    aplicado = aplicado.slice(0, -3);
-    result.push("Teorema: " + teorema, result.join("\n"), "Aplicado: " + aplicado, result.join("\n"));
-    return result.push("Resultado: " + parseInt(chain, 2).toString(10)), result.join("\n");
+    aplicado = chain.split('').every(elem => elem == '0') ? aplicado = 0 : aplicado.slice(0, -3);
+    return ["Teorema: " + teorema +"\n", 
+        "Aplicado: " + aplicado +"\n",
+        "Resultado: I_BSS("+nBits+")_("+chain+") = " + parseInt(chain, 2).toString(10) + "\n"];
 }
-
 fromSM = (chain, nBits) => {
-    let result = [];
     let teorema = "";
     let aplicado = "";
     let signo = chain[0] === '1' ? -1 : 1;
-
     Array.from(chain.slice(1).toString(2)).forEach((bit, index) => {
         teorema += bit + " * 2^" + (nBits - index - 2) + " + ";
         if (bit === '1') {
@@ -299,11 +364,10 @@ fromSM = (chain, nBits) => {
     });
     teorema = "(-1)^" + chain[0] + " * (" + teorema.slice(0, -3) + ")";
     aplicado = signo + " * (" + aplicado.slice(0, -3) + ")";
-    result.push("Teorema: " + teorema, result.join("\n"), "Aplicado: " + aplicado, result.join("\n"));
-    return result.push("Resultado: " + (signo * parseInt(chain.slice(1), 2).toString(10))), result.join("\n");
+    return  ["Teorema: " + teorema+"\n" , "Aplicado: " + aplicado + "\n", 
+        "Resultado: I_SM("+nBits+")_("+chain+") = " + (signo * parseInt(chain.slice(1), 2).toString(10))]
 }
 fromCa2 = (chain, nBits) => {
-    let result = [];
     let teorema = "";
     let aplicado = "";
     let signo = chain[0] === '1' ? -1 : 1;
@@ -317,8 +381,13 @@ fromCa2 = (chain, nBits) => {
         });
         teorema = "(-1) * (" + teorema.slice(0, -3) + ")";
         aplicado = signo + " * (" + aplicado.slice(0, -3) + ")";
-        result.push("" + chain + " -> " + chain.split('').map(bit => bit === '0' ? '1' : '0').join('') + " +1 -> " + inv + "\n", "Teorema: " + teorema, result.join("\n"), "Aplicado: " + aplicado, result.join("\n"));
-        return result.push("Resultado: " + (signo * parseInt(inv, 2).toString(10))), result.join("\n");
+        return [ 
+            "Dado que la cadena tiene el bit de signo en 1 hay que complementar la cadena(invertir la cadena y sumarle 1): " + 
+                chain + " => " + chain.split('').map(bit => bit === '0' ? '1' : '0').join('') + " +1 -> " + inv + "\n", 
+            "Teorema: " + teorema, 
+            "Aplicado: " + aplicado,
+            "Resultado: I_Ca2("+nBits+")_("+chain+") = " + (signo * parseInt(inv, 2).toString(10))
+        ]
     }
     else {
         Array.from(chain.toString(2)).forEach((bit, index) => {
@@ -329,11 +398,13 @@ fromCa2 = (chain, nBits) => {
         });
         teorema = teorema.slice(0, -3);
         aplicado = aplicado.slice(0, -3);
-        result.push("Teorema: " + teorema, result.join("\n"), "Aplicado: " + aplicado, result.join("\n"));
-        return result.push("Resultado: " + parseInt(chain, 2).toString(10)), result.join("\n");
+        return [
+            "Teorema: " + teorema, 
+            "Aplicado: " + aplicado,
+            "Resultado: I_Ca2("+nBits+")_("+chain+") = " + (signo * parseInt(chain, 2).toString(10))
+        ]
     }
 };
-
 fromExceso = (chain, delta, nBits) => {
     let result = [];
     let teorema = "";
@@ -346,12 +417,13 @@ fromExceso = (chain, delta, nBits) => {
     });
     teorema = teorema.slice(0, -3);
     aplicado = aplicado.slice(0, -3);
-    result.push("Teorema: " + teorema, result.join("\n"), "Aplicado: " + aplicado + " - " + delta, result.join("\n"));
-    return result.push("Resultado: " + (parseInt(chain, 2).toString(10) - delta)), result.join("\n");
+    return [
+        "Teorema: " + teorema,
+        "Aplicado: " + aplicado + " - " + delta,
+        "Resultado:  I_Exc("+nBits+", "+ delta +")_("+chain+") = " + (parseInt(chain, 2).toString(10) - delta)
+    ]
 };
-
 fromBSSPF = (chain, nBits, bitsF) => {
-    let result = [];
     let teorema = "";
     let aplicado = "";
     Array.from(chain.toString(2)).forEach((bit, index) => {
@@ -362,11 +434,13 @@ fromBSSPF = (chain, nBits, bitsF) => {
     });
     teorema = teorema.slice(0, -3);
     aplicado = aplicado.slice(0, -3);
-    result.push("Teorema: " + teorema, result.join("\n"), "Aplicado: (" + aplicado  + ") / 2^" + bitsF, result.join("\n"));
-    return result.push("Resultado: " + parseInt(chain, 2).toString(10) / Math.pow(2, bitsF)), result.join("\n");
+    return [
+        "Teorema: " + teorema,
+        "Aplicado: (" + aplicado  + ") / 2^" + bitsF, 
+        "Resultado: I_BSS("+nBits+")_("+chain+", "+bitsF+") = " + parseInt(chain, 2).toString(10) / Math.pow(2, bitsF)
+    ]
 }
 fromSMPF =(chain, nBits, bitsF) => {
-    let result = [];
     let teorema = "";
     let aplicado = "";
     let signo = chain[0] === '1' ? -1 : 1;
@@ -379,8 +453,11 @@ fromSMPF =(chain, nBits, bitsF) => {
     });
     teorema = "(-1)^" + chain[0] + " * (" + teorema.slice(0, -3) + ")";
     aplicado = signo + " * (" + aplicado.slice(0, -3) + ")";
-    result.push("Teorema: " + teorema, result.join("\n"), "Aplicado: (" + aplicado + ") / 2^" + bitsF, result.join("\n"));
-    return result.push("Resultado: " + (signo * parseInt(chain.slice(1), 2).toString(10)) / Math.pow(2, bitsF)), result.join("\n");
+    return [
+        "Teorema: " + teorema, 
+        "Aplicado: (" + aplicado + ") / 2^" + bitsF,
+        "Resultado: I_SM("+nBits+", "+bitsF+")_("+chain+") = " + (signo * parseInt(chain.slice(1), 2).toString(10)) / Math.pow(2, bitsF)
+    ]
 }
 fromExcesoPF = (chain, nBits, delta, bitsF) => {
     let result = [];
@@ -394,6 +471,9 @@ fromExcesoPF = (chain, nBits, delta, bitsF) => {
     });
     teorema = teorema.slice(0, -3);
     aplicado = aplicado.slice(0, -3);
-    result.push("Teorema: " + teorema, result.join("\n"), "Aplicado: (" + aplicado + " - " + delta + ") / 2^"+ bitsF, result.join("\n"));
-    return result.push("Resultado: " + (parseInt(chain, 2).toString(10) - delta) / Math.pow(2, bitsF)), result.join("\n");
+    return [
+        "Teorema: " + teorema,
+        "Aplicado: (" + aplicado + " - " + delta + ") / 2^"+ bitsF,
+        "Resultado: I_Exc("+nBits+", "+delta+", "+bitsF+")_("+chain+") = " + (parseInt(chain, 2).toString(10) - delta) / Math.pow(2, bitsF)
+    ]
 }
