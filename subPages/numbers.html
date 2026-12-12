@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ORGA toolbox</title>
     <link rel="stylesheet" href="../styles/style_g.css">
-    <link rel="stylesheet" href="../styles/style_cache_t.css">
+    <link rel="stylesheet" href="../styles/style_numbers.css">
 </head>
 <body>
 
@@ -89,19 +89,19 @@
                         </label>
                     </div>
 
-                    <div id="campo" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;">
+                    <div class="params" id="campo">
                         <select name="sist" id="systems" onchange="changeInputs()">
-                            <option value="BSS">BSS</option>
-                            <option value="SM">SM</option>
-                            <option value="Ca2">Ca2</option>
-                            <option value="Exc">Exc</option>
-                            <option value="BSSPF">BSS(PF)</option>
-                            <option value="SMPF">SM(PF)</option>
-                            <option value="ExcPF">Exc(PF)</option>
+                            <option class="options" value="BSS">BSS</option>
+                            <option class="options" value="SM">SM</option>
+                            <option class="options" value="Ca2">Ca2</option>
+                            <option class="options" value="Exc">Exc</option>
+                            <option class="options" value="BSSPF">BSS(PF)</option>
+                            <option class="options" value="SMPF">SM(PF)</option>
+                            <option class="options" value="ExcPF">Exc(PF)</option>
                         </select>
-                        <input type="number" id="n_bits" min="1" placeholder="Cantidad de bits" oninput="aplicarOperacion()">
-                        <input type="number" id="inputDelta" placeholder="Ingrese el delta" style="display: none" oninput="aplicarOperacion()">
-                        <input type="number" id="inputPtF" min="0" placeholder="Bits fraccionarios" style="display: none" oninput="aplicarOperacion()">
+                        <input type="number" id="n_bits" min="1" placeholder="n bits" oninput="aplicarOperacion()">
+                        <input type="number" id="inputDelta" placeholder="Δ" style="display: none" oninput="aplicarOperacion()">
+                        <input type="number" id="inputPtF" min="0" placeholder="m bits" style="display: none" oninput="aplicarOperacion()">
                         <input type="number" id="inputValue" placeholder="Ingrese un número" oninput="aplicarOperacion()">
                     </div>
 

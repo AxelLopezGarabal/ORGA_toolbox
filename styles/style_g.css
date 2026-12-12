@@ -222,7 +222,6 @@ input[type="text"], input[type="number"], textarea {
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-
 /* --- Variables y Estilos para Modo Oscuro --- */
 body.dark-mode {
     background-color: #121212; /* Fondo general oscuro */
@@ -268,6 +267,12 @@ body.dark-mode input {
     font-size: 15px;
     font-family: 'Courier New', Courier, monospace; /* Ideal para datos binarios/hex */
     transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+body.dark-mode select {
+    background-color: #29292e;
+    color: #888;
+    border: 2px solid #323238;
 }
 
 body.dark-mode textarea {

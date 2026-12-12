@@ -8,6 +8,7 @@ changeInputs = () => {
     switch (document.getElementById("systems").value) {
         case "Exc":
             document.getElementById("inputDelta").style.display = "block"
+            document.getElementById("inputPtF").style.display = "none"
             break;
         case "BSSPF":
             document.getElementById("inputDelta").style.display = "none"
@@ -37,13 +38,13 @@ function representar(value) {
         case "Ca2":
             return toCa2(parseInt(value, 10), getNBits());
         case "Exc":
-            return toExceso(parseInt(value, 10), getNBits());
+            return toExceso(parseInt(value, 10), getDelta(), getNBits());
         case "BSSPF":
             return toPFBSS(parseInt(value, 10), getNBits());
         case "SMPF":
             return toPFSM(parseInt(value, 10), getNBits());
         case "ExcPF":
-            return toPFExceso(parseInt(value, 10), getNBits());
+            return toPFExceso(parseInt(value, 10), getDelta(), getNBits());
         }
 }
 
@@ -62,7 +63,7 @@ function interpretar(value){
         case "SMPF":
             return fromSMPF(value, getNBits(), getBitsF("inputPtF"));
         case "ExcPF":
-            return fromExcesoPF(value, getNBits(), getDeltaPF(), getBitsF("inputPtF"));
+            return fromExcesoPF(value, getNBits(), getDelta(), getBitsF("inputPtF"));
     }
 }
 
@@ -97,6 +98,7 @@ createResultList = (result) => {
     let ul = document.createElement("ul");
     result.forEach(item => {
         let li = document.createElement("li");
+        li.className = "steps"
         if (Array.isArray(item)) {
             li.appendChild(createResultList(item));
         } else {
@@ -120,13 +122,6 @@ getDelta = () => {
 }
 getBitsF = (id) => {
     return (document.getElementById(id).value === "") ? 0 : parseFloat(document.getElementById(id).value, 10);
-}
-getDeltaPF = () => {
-    let delta = document.getElementById("inputPtFDelta").value;
-    if (delta === "") {
-        return 0;
-    }
-    return parseInt(delta, 10);
 }
 getNBits = () => {
     let nBits = document.getElementById("n_bits").value;
@@ -262,7 +257,7 @@ toExceso = (num, delta, nBits) => {
     }
     if(delta === "") {
         return [
-            "R_Exceso(" + nBits + ", 0)_(" + num + ") = ",
+            "R_Exceso(" + nBits + ", "+delta +")_(" + num + ") = ",
             "Mediante divisiones sucesivas",
             suceciveDiv(num), 
             "Resultado: R_Exceso(" + nBits + ", 0)_(" + num + ") = " + num.toString(2).padStart(nBits, '0')];
@@ -272,12 +267,12 @@ toExceso = (num, delta, nBits) => {
         return ["fuera de rango(minimo valor Representable = 0 + delta)"];
     }
     return [
-        "R_Exceso(" + nBits + ")_(" + num + ") = ",
+        "R_Exceso(" + nBits + ", "+delta+")_(" + num + ") = ",
         "Al numero ingresado se le suma el delta: " + num + " + " + delta + " = " + adjustedNum + "\n",
         "se procede a representar el numero ajustado en BSS:\n",
         "Mediante divisiones sucesivas",
         suceciveDiv(adjustedNum),
-        "Resultado: R_Exceso(" + nBits + ")_(" + num + ") = " + adjustedNum.toString(2).padStart(nBits, '0')];
+        "Resultado: R_Exceso(" + nBits + ", "+delta+")_(" + num + ") = " + adjustedNum.toString(2).padStart(nBits, '0')];
 }
 
 // PTO. Fijo
@@ -505,8 +500,8 @@ fromSMPF =(chain, nBits, bitsF) => {
     aplicado = signo + " * (" + aplicado.slice(0, -3) + ")";
     return [
         "I_SM("+nBits+", "+bitsF+")_("+chain+") =",
-        "Teorema: " + teorema, 
-        "Aplicado: (" + aplicado + ") / 2^" + bitsF,
+        "Teorema: ", teorema + " / 2^"+ bitsF, 
+        "Aplicado: ","(" + aplicado + ") / 2^" + bitsF,
         "Resultado: I_SM("+nBits+", "+bitsF+")_("+chain+") = " + (signo * parseInt(chain.slice(1), 2).toString(10)) / Math.pow(2, bitsF)
     ]
 }
