@@ -102,7 +102,7 @@ createResultList = (result) => {
         if (Array.isArray(item)) {
             li.appendChild(createResultList(item));
         } else {
-            li.textContent = item;
+            li.innerHTML = katex.renderToString(item);
         }
         ul.appendChild(li);
     });
@@ -378,7 +378,7 @@ fromBSS = (chain, nBits) => {
     let teorema = "";
     let aplicado = "";
     chain.split('').forEach((bit, index) => {
-        teorema += bit + " * 2^" + (nBits - index - 1) + " + ";
+        teorema += bit + " \\cdot 2^{" + (nBits - index - 1) + "} + ";
         if (bit === '1') {
             aplicado += Math.pow(2, (nBits - index - 1)) + " + ";
         }
@@ -389,25 +389,25 @@ fromBSS = (chain, nBits) => {
         "I_BSS("+nBits+")_("+chain+") = ",
         "Teorema: " + teorema +"\n", 
         "Aplicado: " + aplicado +"\n",
-        "Resultado: I_BSS("+nBits+")_("+chain+") = " + parseInt(chain, 2).toString(10) + "\n"];
+        "Resultado: I_{BSS ("+nBits+")} ("+chain+") = " + parseInt(chain, 2).toString(10) + "\n"];
 }
 fromSM = (chain, nBits) => {
     let teorema = "";
     let aplicado = "";
     let signo = chain[0] === '1' ? -1 : 1;
     Array.from(chain.slice(1).toString(2)).forEach((bit, index) => {
-        teorema += bit + " * 2^" + (nBits - index - 2) + " + ";
+        teorema += bit + " \\cdot 2^{" + (nBits - index - 2) + "} + ";
         if (bit === '1') {
             aplicado += Math.pow(2, (nBits - index - 2)) + " + ";
         }
     });
-    teorema = "(-1)^" + chain[0] + " * (" + teorema.slice(0, -3) + ")";
-    aplicado = signo + " * (" + aplicado.slice(0, -3) + ")";
+    teorema = "\\left(-1\\right)^" + chain[0] + "\\cdot \\left(" + teorema.slice(0, -3) + "\\right)";
+    aplicado = signo + " \\cdot (" + aplicado.slice(0, -3) + ")";
     return  [
         "I_SM("+nBits+")_("+chain+") =",
         "Teorema: " + teorema+"\n" , 
         "Aplicado: " + aplicado + "\n", 
-        "Resultado: I_SM("+nBits+")_("+chain+") = " + (signo * parseInt(chain.slice(1), 2).toString(10))]
+        "Resultado: I_{SM("+nBits+")} ("+chain+") = " + (signo * parseInt(chain.slice(1), 2).toString(10))]
 }
 fromCa2 = (chain, nBits) => {
     let teorema = "";
@@ -416,25 +416,28 @@ fromCa2 = (chain, nBits) => {
     if (signo === -1) {
         let inv = complementar(chain.split('').map(bit => bit === '0' ? '1' : '0').join(''));
         Array.from(inv.toString(2)).forEach((bit, index) => {
-            teorema += bit + " * 2^" + (nBits - index - 1) + " + ";
+            teorema += bit + " \\cdot 2^{" + (nBits - index - 1) + "} + ";
             if (bit === '1') {
                 aplicado += Math.pow(2, (nBits - index - 1)) + " + ";
             }
         });
-        teorema = "(-1) * (" + teorema.slice(0, -3) + ")";
-        aplicado = signo + " * (" + aplicado.slice(0, -3) + ")";
+        teorema = "\\left(-1\\right) \\cdot \\left(" + teorema.slice(0, -3) + "\\right)";
+        aplicado = signo + " \\cdot (" + aplicado.slice(0, -3) + ")";
         return [
             "I_Ca2("+nBits+")_("+chain+") =",
-            "Dado que la cadena tiene el bit de signo en 1 hay que complementar la cadena(invertir la cadena y sumarle 1): " + 
-                chain + " => " + chain.split('').map(bit => bit === '0' ? '1' : '0').join('') + " +1 -> " + inv + "\n", 
+            "\\text{Dado que la cadena tiene el bit de signo en 1 hay que complementar la cadena:}",  
+            "\\text{Cadena invertida}",
+            chain + " => " + chain.split('').map(bit => bit === '0' ? '1' : '0').join(''),
+            "\\text{Se incrementa la cadena en 1}", 
+            chain.split('').map(bit => bit === '0' ? '1' : '0').join('') + " +1 = " + inv,
             "Teorema: " + teorema, 
             "Aplicado: " + aplicado,
-            "Resultado: I_Ca2("+nBits+")_("+chain+") = " + (signo * parseInt(inv, 2).toString(10))
+            "Resultado: I_{Ca2("+nBits+")} ("+chain+") = " + (signo * parseInt(inv, 2).toString(10))
         ]
     }
     else {
         Array.from(chain.toString(2)).forEach((bit, index) => {
-            teorema += bit + " * 2^" + (nBits - index - 1) + " + ";
+            teorema += bit + " \\cdot 2^{" + (nBits - index - 1) + "} + ";
             if (bit === '1') {
                 aplicado += Math.pow(2, (nBits - index - 1)) + " + ";
             }
@@ -445,7 +448,7 @@ fromCa2 = (chain, nBits) => {
             "I_Ca2("+nBits+")_("+chain+") =",
             "Teorema: " + teorema, 
             "Aplicado: " + aplicado,
-            "Resultado: I_Ca2("+nBits+")_("+chain+") = " + (signo * parseInt(chain, 2).toString(10))
+            "Resultado: I_{Ca2("+nBits+")} ("+chain+") = " + (signo * parseInt(chain, 2).toString(10))
         ]
     }
 };
@@ -453,7 +456,7 @@ fromExceso = (chain, delta, nBits) => {
     let teorema = "";
     let aplicado = "";
     Array.from(chain.toString(2)).forEach((bit, index) => {
-        teorema += bit + " * 2^" + (nBits - index - 1) + " + ";
+        teorema += bit + " \\cdot 2^{" + (nBits - index - 1) + "} + ";
         if (bit === '1') {
             aplicado += Math.pow(2, (nBits - index - 1)) + " + ";
         }
@@ -464,14 +467,14 @@ fromExceso = (chain, delta, nBits) => {
         "I_Exc("+nBits+", "+ delta +")_("+chain+") =",
         "Teorema: " + teorema,
         "Aplicado: " + aplicado + " - " + delta,
-        "Resultado:  I_Exc("+nBits+", "+ delta +")_("+chain+") = " + (parseInt(chain, 2).toString(10) - delta)
+        "Resultado:  I_{Exc("+nBits+", "+ delta +")} ("+chain+") = " + (parseInt(chain, 2).toString(10) - delta)
     ]
 };
 fromBSSPF = (chain, nBits, bitsF) => {
     let teorema = "";
     let aplicado = "";
     Array.from(chain.toString(2)).forEach((bit, index) => {
-        teorema += bit + " * 2^" + (nBits - index - 1) + " + ";
+        teorema += bit + " \\cdot 2^{" + (nBits - index - 1) + "} + ";
         if (bit === '1') {
             aplicado += Math.pow(2, (nBits - index - 1)) + " + ";
         }
@@ -480,9 +483,9 @@ fromBSSPF = (chain, nBits, bitsF) => {
     aplicado = aplicado.slice(0, -3);
     return [
         "I_BSS("+nBits+")_("+chain+", "+bitsF+") =",
-        "Teorema: " + teorema,
-        "Aplicado: (" + aplicado  + ") / 2^" + bitsF, 
-        "Resultado: I_BSS("+nBits+")_("+chain+", "+bitsF+") = " + parseInt(chain, 2).toString(10) / Math.pow(2, bitsF)
+        "Teorema: \\frac {" + teorema + "} {2^{" + bitsF+ "}}",
+        "Aplicado: \\frac {(" + aplicado  + ")}{ "+Math.pow(2, bitsF) +"}" , 
+        "Resultado: I_{BSS("+nBits+")} ("+chain+", "+bitsF+") = " + parseInt(chain, 2).toString(10) / Math.pow(2, bitsF)
     ]
 }
 fromSMPF =(chain, nBits, bitsF) => {
@@ -491,26 +494,25 @@ fromSMPF =(chain, nBits, bitsF) => {
     let signo = chain[0] === '1' ? -1 : 1;
 
     Array.from(chain.slice(1).toString(2)).forEach((bit, index) => {
-        teorema += bit + " * 2^" + (nBits - index - 2) + " + ";
+        teorema += bit + " \\cdot 2^{" + (nBits - index - 1) + "} + ";
         if (bit === '1') {
             aplicado += Math.pow(2, (nBits - index - 2)) + " + ";
         }
     });
     teorema = "(-1)^" + chain[0] + " * (" + teorema.slice(0, -3) + ")";
-    aplicado = signo + " * (" + aplicado.slice(0, -3) + ")";
+    aplicado = signo + " \\cdot (" + aplicado.slice(0, -3) + ")";
     return [
         "I_SM("+nBits+", "+bitsF+")_("+chain+") =",
-        "Teorema: ", teorema + " / 2^"+ bitsF, 
-        "Aplicado: ","(" + aplicado + ") / 2^" + bitsF,
-        "Resultado: I_SM("+nBits+", "+bitsF+")_("+chain+") = " + (signo * parseInt(chain.slice(1), 2).toString(10)) / Math.pow(2, bitsF)
+        "Teorema: \\frac {"+ teorema +"} {2^{"+ bitsF+ "}}", 
+        "Aplicado: \\frac {" + aplicado + "} {"+Math.pow(2, bitsF)+"}",
+        "Resultado: I_{SM("+nBits+", "+bitsF+")} ("+chain+") = " + (signo * parseInt(chain.slice(1), 2).toString(10)) / Math.pow(2, bitsF)
     ]
 }
 fromExcesoPF = (chain, nBits, delta, bitsF) => {
-    let result = [];
     let teorema = "";
     let aplicado = "";
     Array.from(chain.toString(2)).forEach((bit, index) => {
-        teorema += bit + " * 2^" + (nBits - index - 1) + " + ";
+        teorema += bit + " \\cdot 2^{" + (nBits - index - 1) + "} + ";
         if (bit === '1') {
             aplicado += Math.pow(2, (nBits - index - 1)) + " + ";
         }
@@ -519,8 +521,8 @@ fromExcesoPF = (chain, nBits, delta, bitsF) => {
     aplicado = aplicado.slice(0, -3);
     return [
         "I_Exc("+nBits+", "+delta+", "+bitsF+")_("+chain+") =",
-        "Teorema: " + teorema,
-        "Aplicado: (" + aplicado + " - " + delta + ") / 2^"+ bitsF,
-        "Resultado: I_Exc("+nBits+", "+delta+", "+bitsF+")_("+chain+") = " + (parseInt(chain, 2).toString(10) - delta) / Math.pow(2, bitsF)
+        "Teorema: \\frac {" + teorema + " - "+delta+"} {2^{"+bitsF+"}}",
+        "Aplicado:\\frac {" + aplicado + " - " + delta + "} {"+Math.pow(2, bitsF)+"}" ,
+        "Resultado: I_{Exc("+nBits+", "+delta+", "+bitsF+")} ("+chain+") = " + (parseInt(chain, 2).toString(10) - delta) / Math.pow(2, bitsF)
     ]
 }
