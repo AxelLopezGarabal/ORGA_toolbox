@@ -109,7 +109,7 @@ details summary {
   display: grid;
   grid-template-columns: 100% 1fr;
   gap: 8px 12px;
-  padding: 5px 14px;
+  padding: 5px 10px;
   background: var(--surface);
   border-top: 1px solid var(--border);
   font-size: 0.9rem;

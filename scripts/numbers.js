@@ -40,11 +40,11 @@ function representar(value) {
         case "Exc":
             return toExceso(parseInt(value, 10), getDelta(), getNBits());
         case "BSSPF":
-            return toPFBSS(parseInt(value, 10), getNBits());
+            return toPFBSS(parseFloat(value, 10), getNBits());
         case "SMPF":
-            return toPFSM(parseInt(value, 10), getNBits());
+            return toPFSM(parseFloat(value, 10), getNBits());
         case "ExcPF":
-            return toPFExceso(parseInt(value, 10), getDelta(), getNBits());
+            return toPFExceso(parseFloat(value, 10), getDelta(), getNBits());
         }
 }
 
@@ -121,7 +121,7 @@ getDelta = () => {
     return parseInt(delta, 10);
 }
 getBitsF = (id) => {
-    return (document.getElementById(id).value === "") ? 0 : parseFloat(document.getElementById(id).value, 10);
+    return (document.getElementById(id).value === "") ? 0 : parseInt(document.getElementById(id).value, 10);
 }
 getNBits = () => {
     let nBits = document.getElementById("n_bits").value;
@@ -132,30 +132,18 @@ getNBits = () => {
 }
 suceciveDiv = (num) => {
     let result = [];
-    if (num == 0) {result.push(num + " % " + 2 + " = " + (num % 2).toString() + " (de resto)\n")}
+    if (num == 0) {result.push("{"+num + "} \\bmod {" + 2 + "} = " + (num % 2).toString() + " \\text{ (de resto)}\n")}
     while (num > 0) {
-        result.push(num + " % " + 2 + " = " + (num % 2).toString() + " (de resto)\n")
+        result.push("{"+num + "} \\bmod {" + 2 + "} = " + (num % 2).toString() + "\\text{ (de resto)}\n")
         num = Math.floor(num / 2);
     }
     return result;
 }
 signSM = (num) => {
     if (num >= 0) {
-        return "Dada que el numero es positivo, el bit de signo es 0 \n";
+        return "\\text{Dada que el numero es positivo, el bit de signo es 0} \n";
     } else {
-        return "Dada que el numero es negativo, el bit de signo es 1 \n";
-    }
-}
-justificarComplemento = (num, inv) => {
-    if (num >= 0) {
-        return "Dado que el numero es positivo, se representa igual a BSS \n";
-    } else {
-        return "Dado que el numero es negativo, el bit de signo es 1 \n" +
-            "Se obtiene el complemento a 1 del valor absoluto del numero: \n" +
-            Math.abs(num).toString(2).padStart(getNBits() - 1, '0') + " -> " +
-            inv + "\n" +
-            "Se suma 1 al resultado anterior: \n" +
-            inv + " + 1 = " + complementar(inv) + "\n"
+        return "\\text{Dada que el numero es negativo, el bit de signo es 1} \n";
     }
 }
 complementar = (bin) => {
@@ -178,8 +166,7 @@ complementar = (bin) => {
     return result;
 }
 
-// ENTEROS
-
+// REPRESENTACION
 toBSS = (num, nBits) => {
     if(num > Math.pow(2, nBits) - 1) {
         return ["fuera de rango(maximo valor Representable = " + (Math.pow(2, nBits) - 1) + ")"];
@@ -189,9 +176,9 @@ toBSS = (num, nBits) => {
     }
     return [
         "R_BSS(" + nBits + ")_(" + num + ") = ",
-        "Mediante divisiones sucesivas:\n", 
+        "\\text{Mediante divisiones sucesivas:}\n", 
         suceciveDiv(num), 
-        "Resultado: R_BSS(" + nBits + ")_(" + num + ") = " + num.toString(2).padStart(nBits, '0')];
+        "Resultado: R_{BSS(" + nBits + ")} (" + num + ") = " + num.toString(2).padStart(nBits, '0')];
 }
 toSM = (num, nBits) => {
     if(num > Math.pow(2, nBits - 1) - 1) {
@@ -201,26 +188,28 @@ toSM = (num, nBits) => {
         return ["fuera de rango(minimo valor Representable = -" + (Math.pow(2, nBits - 1) - 1) + ")"];
     }
     if (num == 0) {
-        return ["Resultado: R_SM(" + nBits + ")_(" + num + ") = " + "0" + num.toString(2).padStart(nBits - 1, '0')
+        return ["Resultado: R_{SM(" + nBits + ")} (" + num + ") = " + "0" + num.toString(2).padStart(nBits - 1, '0')
         +" || " +
-        "Resultado: R_SM(" + nBits + ")_(" + num + ") = " + "1" +  (Math.abs(num)).toString(2).padStart(nBits - 1, '0')];
+        "Resultado: R_{SM(" + nBits + ")} (" + num + ") = " + "1" +  (Math.abs(num)).toString(2).padStart(nBits - 1, '0')];
     }
     if (num > 0) {
         return [
             "R_SM(" + nBits + ")_(" + num + ") = ",
-            "represento la magnitud en BSS de "+ nBits+" -1 bits",
-            "Mediante divisiones sucesivas",
-            suceciveDiv(num),
+            "\\text{Represento la magnitud en BSS de "+ nBits+" -1 bits}",
+            "R_{BSS(" + (nBits-1) + ")} (" + num + ")",
+            ["\\text{Mediante divisiones sucesivas}", suceciveDiv(num)],
+            "R_{BSS(" + (nBits-1) + ")} (" + num + ") = "+ num.toString(2).padStart(nBits - 1, '0'),
             signSM(num), 
-            "Resultado: R_SM(" + nBits + ")_(" + num + ") = " + "0" + num.toString(2).padStart(nBits - 1, '0')];
+            "Resultado: R_{SM(" + nBits + ")} (" + num + ") = " + "0" + num.toString(2).padStart(nBits - 1, '0')];
     } else {
         return [
             "R_SM(" + nBits + ")_(" + num + ") = ",
-            "represento la magnitud en BSS de "+ nBits+" -1 bits",
-            "Mediante divisiones sucesivas",
-            suceciveDiv(Math.abs(num)), 
+            "\\text{Represento la magnitud en BSS de "+ nBits+" -1 bits}",
+            "R_{BSS(" + (nBits-1) + ")} (" + Math.abs(num) + ")",
+            ["\\text{Mediante divisiones sucesivas}", suceciveDiv(Math.abs(num)),],
+            "R_{BSS(" + (nBits-1) + ")} (" + Math.abs(num) + ") = "+ Math.abs(num).toString(2).padStart(nBits - 1, '0'), 
             signSM(num), 
-            "Resultado: R_SM(" + nBits + ")_(" + num + ") = " + "1" +  (Math.abs(num)).toString(2).padStart(nBits - 1, '0')];
+            "Resultado: R_{SM(" + nBits + ")} (" + num + ") = " + "1" +  (Math.abs(num)).toString(2).padStart(nBits - 1, '0')];
     }
 }
 toCa2 = (num, nBits) => {
@@ -233,19 +222,26 @@ toCa2 = (num, nBits) => {
     if (num >= 0) {
         return [
             "R_CA2(" + nBits + ")_(" + num + ") = ",
-            "Mediante divisiones sucesivas",
-            suceciveDiv(num), 
-            justificarComplemento(num), 
-            "Resultado: R_CA2(" + nBits + ")_(" + num + ") = " + "0" + num.toString(2).padStart(nBits - 1, '0')];
+            "\\text{Represento el numero en BSS de "+ nBits+" bits}",
+            "R_{BSS(" + (nBits) + ")} (" + num + ")",
+            ["\\text{Mediante divisiones sucesivas}", suceciveDiv(num)], 
+            "R_{BSS(" + (nBits) + ")} (" + num + ") = "+ num.toString(2).padStart(nBits - 1, '0'),
+            "\\text{Dado que el numero es positivo, se representa igual a BSS}", 
+            "Resultado: R_{CA2(" + nBits + ")} (" + num + ") = " + "0" + num.toString(2).padStart(nBits - 1, '0')];
     } else {
         let inv = Math.abs(num).toString(2).padStart(nBits, '0').split('').map(bit => bit == '0' ? '1' : '0').join('');
         return [
             "R_CA2(" + nBits + ")_(" + num + ") = ",
-            "represento el modulo de"+ num +"en BSS ",
-            "Mediante divisiones sucesivas",
-            suceciveDiv(Math.abs(num)), 
-            justificarComplemento(num, inv)+ "\n",
-            "Resultado: R_CA2(" + nBits + ")_(" + num + ") = " + complementar(inv)];
+            "\\text{Represento el modulo del numero en BSS de "+ nBits+" bits}",
+            "R_{BSS(" + (nBits) + ")} (" + Math.abs(num) + ")",
+            ["\\text{Mediante divisiones sucesivas}", suceciveDiv(Math.abs(num))], 
+            "R_{BSS(" + (nBits) + ")} (" + Math.abs(num) + ") = "+ Math.abs(num).toString(2).padStart(nBits, '0'), 
+            "\\text{Dado que el numero es negativo se debe encontrar el complemento de la cadena}",
+            ["\\text{Invierto los bits de la cadena}",
+            Math.abs(num).toString(2).padStart(nBits, '0') + " => " + inv,
+            "\\text{A la cadena obtenida la incremento en 1}",
+            inv +" + 1 = "+complementar(inv)],
+            "Resultado: R_{CA2(" + nBits + ")} (" + num + ") = " + complementar(inv)];
     }
 }
 toExceso = (num, delta, nBits) => {
@@ -258,9 +254,8 @@ toExceso = (num, delta, nBits) => {
     if(delta === "") {
         return [
             "R_Exceso(" + nBits + ", "+delta +")_(" + num + ") = ",
-            "Mediante divisiones sucesivas",
-            suceciveDiv(num), 
-            "Resultado: R_Exceso(" + nBits + ", 0)_(" + num + ") = " + num.toString(2).padStart(nBits, '0')];
+            ["\\text{Mediante divisiones sucesivas}", suceciveDiv(Math.abs(num))], 
+            "Resultado: R_{Exc(" + nBits + ", 0)} (" + num + ") = " + num.toString(2).padStart(nBits, '0')];
     }
     let adjustedNum = num + parseInt(delta);
     if (adjustedNum < 0) {
@@ -268,15 +263,13 @@ toExceso = (num, delta, nBits) => {
     }
     return [
         "R_Exceso(" + nBits + ", "+delta+")_(" + num + ") = ",
-        "Al numero ingresado se le suma el delta: " + num + " + " + delta + " = " + adjustedNum + "\n",
-        "se procede a representar el numero ajustado en BSS:\n",
-        "Mediante divisiones sucesivas",
-        suceciveDiv(adjustedNum),
-        "Resultado: R_Exceso(" + nBits + ", "+delta+")_(" + num + ") = " + adjustedNum.toString(2).padStart(nBits, '0')];
+        "\\text{Al numero ingresado se le suma el delta: " + num + " + " + delta + " = " + adjustedNum + "\n}",
+        "\\text{Se procede a representar el numero desplazado en BSS:\n}",
+        "R_{BSS(" + (nBits) + ")} (" + adjustedNum + ")",
+        ["\\text{Mediante divisiones sucesivas}", suceciveDiv(adjustedNum)],
+        "R_{BSS(" + (nBits) + ")} (" + adjustedNum + ") = "+ adjustedNum.toString(2).padStart(nBits, '0'),
+        "Resultado: R_{Exc(" + nBits + ", "+delta+")}(" + num + ") = " + adjustedNum.toString(2).padStart(nBits, '0')];
 }
-
-// PTO. Fijo
-
 toPFBSS = (num, nBits) => {
     if (getBitsF("inputPtF") != "" && getBitsF("inputPtF") <= nBits) {
         let bitsF = getBitsF("inputPtF");
@@ -287,16 +280,17 @@ toPFBSS = (num, nBits) => {
             return ["fuera de rango(minimo valor Representable = 0)"];
         }
         return [
-            "R_BSS(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") = ",
-            "Al numero ingresado se le multiplica por 2^" + bitsF + ": " + num + " * 2^" + bitsF + " = " + (num * Math.pow(2, bitsF)) + "\n",
-            (is_float((num * Math.pow(2, getBitsF("inputPtF")))) ? "El resultado debe ser redondeado a " + Math.round(num * Math.pow(2, getBitsF("inputPtF"))) + "\n" : ""),
-            "se procede a representar el numero ajustado en BSS:\n",
-            "Mediante divisiones sucesivas",
-            suceciveDiv(Math.round(num * Math.pow(2, getBitsF("inputPtF")))),
-            "Resultado: R_BSS(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") = " + 
-                Math.round(num * Math.pow(2, getBitsF("inputPtF"))).toString(2).padStart(nBits, '0')];
+            "R_BSS(" + nBits + ", " + bitsF + ")_(" + num + ") = ",
+            "\\text{Al numero ingresado se le multiplica por} 2^" + bitsF + ": " + num + " * 2^" + bitsF + " = " + (num * Math.pow(2, bitsF)) + "\n",
+            (is_float((num * Math.pow(2, bitsF))) ? "\\text{El resultado debe ser redondeado a }" + Math.round(num * Math.pow(2, bitsF)) + "\n" : ""),
+            "\\text{Se procede a representar el numero ajustado en BSS:\n}",
+            "R_{BSS(" + (nBits) + ")} (" + Math.round(num * Math.pow(2, bitsF)) + ")",
+            ["\\text{Mediante divisiones sucesivas}", suceciveDiv(Math.round(num * Math.pow(2, bitsF)))],
+            "R_{BSS(" + (nBits) + ")} (" + Math.round(num * Math.pow(2, bitsF)) + ") = "+
+                Math.round(num * Math.pow(2, bitsF)).toString(2).padStart(nBits, '0'),
+            "Resultado: R_{BSS(" + nBits + ", " + bitsF + ")}(" + num + ") = " + 
+                Math.round(num * Math.pow(2, bitsF)).toString(2).padStart(nBits, '0')];
     }
-    return "-";
 }
 toPFSM = (num, nBits) => {
     if (getBitsF("inputPtF") != "" && getBitsF("inputPtF") <= nBits) {
@@ -307,35 +301,38 @@ toPFSM = (num, nBits) => {
             return ["fuera de rango(minimo valor Representable = -" + (Math.pow(2, nBits - 1) - 1) / Math.pow(2, getBitsF("inputPtF")) + ")"];
         }
         if (num == 0) {
-            return ["Resultado: R_SM(" + nBits + ", " + getBitsF("inputPtF") +")_(" + num + ") = " + "0" + num.toString(2).padStart(nBits - 1, '0')
+            return ["Resultado: R_{SM(" + nBits + ", " + getBitsF("inputPtF") +")}(" + num + ") = " + "0" + num.toString(2).padStart(nBits - 1, '0')
         +" || " +
-        "Resultado: R_SM(" + nBits + ", " + getBitsF("inputPtF") +")_(" + num + ") = " + "1" +  (Math.abs(num)).toString(2).padStart(nBits - 1, '0')];
+        "Resultado: R_{SM(" + nBits + ", " + getBitsF("inputPtF") +")} (" + num + ") = " + "1" +  (Math.abs(num)).toString(2).padStart(nBits - 1, '0')];
         }
         if (num > 0) {
             return [
                 "R_SM(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") =",
-                "Para representar el numero ingresado, se multiplica por 2^" + getBitsF("inputPtF") + ": " + num + " * 2^" + getBitsF("inputPtF") + " = " + (num * Math.pow(2, getBitsF("inputPtF"))) + "\n",
-                (is_float((num * Math.pow(2, getBitsF("inputPtF")))) ? "El resultado debe ser redondeado a " + Math.round(num * Math.pow(2, getBitsF("inputPtF"))) + "\n" : "") +
-                "se procede a representar el numero ajustado en SM:\n",
-                "represento la magnitud en BSS de "+ nBits+" -1 bits",
-                "Mediante divisiones sucesivas",
-                suceciveDiv(Math.round(num * Math.pow(2, getBitsF("inputPtF")))),
-                "Resultado: R_SM(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") = " +
+                "\\text{Para representar el numero ingresado, se multiplica por} 2^" + getBitsF("inputPtF") + ": " + num + " * 2^" + getBitsF("inputPtF") + " = " + (num * Math.pow(2, getBitsF("inputPtF"))) + "\n",
+                (is_float((num * Math.pow(2, getBitsF("inputPtF")))) ? "\\text{El resultado debe ser redondeado a " + (Math.round(num * Math.pow(2, getBitsF("inputPtF")))) + "\n}" : ""),
+                "\\text{Se procede a representar el numero ajustado en SM:}\n",
+                "\\text{Represento la magnitud en BSS de "+ nBits+" -1 bits}",
+                "R_{BSS(" + (nBits-1) + ")} (" + num + ")",
+                ["\\text{Mediante divisiones sucesivas}", suceciveDiv(Math.round(num * Math.pow(2, getBitsF("inputPtF"))))],
+                "R_{BSS(" + (nBits-1) + ")} (" + num + ") = "+ 
+                    Math.round(num * Math.pow(2, getBitsF("inputPtF"))).toString(2).padStart(nBits - 1, '0'),
+                "Resultado: R_{SM(" + nBits + ", " + getBitsF("inputPtF") + ")}(" + num + ") = " +
                     "0" +  Math.round(num * Math.pow(2, getBitsF("inputPtF"))).toString(2).padStart(nBits - 1, '0')];
         } else {
             return [
                 "R_SM(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") =",
-                "Para representar el numero ingresado, se multiplica por 2^" + getBitsF("inputPtF") + ": " + num + " * 2^" + getBitsF("inputPtF") + " = " + (num * Math.pow(2, getBitsF("inputPtF"))) + "\n",
-                (is_float((num * Math.pow(2, getBitsF("inputPtF")))) ? "El resultado debe ser redondeado a " + Math.round(num * Math.pow(2, getBitsF("inputPtF"))) + "\n" : ""),
-                "se procede a representar el numero ajustado en SM:\n",
-                "represento la magnitud en BSS de "+ nBits+" -1 bits",
-                "Mediante divisiones sucesivas",
-                suceciveDiv(Math.abs(Math.round(num * Math.pow(2, getBitsF("inputPtF"))))),
-                "Resultado: R_SM(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") = " +
+                "\\text{Para representar el numero ingresado, se multiplica por} 2^" + getBitsF("inputPtF") + ": " + num + " * 2^" + getBitsF("inputPtF") + " = " + (num * Math.pow(2, getBitsF("inputPtF"))) + "\n",
+                (is_float((num * Math.pow(2, getBitsF("inputPtF")))) ? "\\text{El resultado debe ser redondeado a }" + Math.round(num * Math.pow(2, getBitsF("inputPtF"))) + "\n" : ""),
+                "\\text{Se procede a representar el numero ajustado en SM:}\n",
+                "\\text{Represento la magnitud en BSS de "+ nBits+" -1 bits}",
+                "R_{BSS(" + (nBits-1) + ")} (" + Math.abs(Math.round(num * Math.pow(2, getBitsF("inputPtF")))) + ")",
+                ["\\text{Mediante divisiones sucesivas}", suceciveDiv(Math.abs(Math.round(num * Math.pow(2, getBitsF("inputPtF")))))],
+                "R_{BSS(" + (nBits-1) + ")} (" + Math.abs(Math.round(num * Math.pow(2, getBitsF("inputPtF")))) + ") = "+
+                    Math.abs(Math.round(num * Math.pow(2, getBitsF("inputPtF")))).toString(2).padStart(nBits - 1, '0'),
+                "Resultado: R_{SM(" + nBits + ", " + getBitsF("inputPtF") + ")}(" + num + ") = " +
                     "1" +  Math.abs(Math.round(num * Math.pow(2, getBitsF("inputPtF")))).toString(2).padStart(nBits - 1, '0')];
         }
     }
-    return "-";
 }
 toPFExceso = (num, delta, nBits) => {
     if (getBitsF("inputPtF") != "" && getBitsF("inputPtF") <= nBits) {
@@ -348,32 +345,42 @@ toPFExceso = (num, delta, nBits) => {
         }
         if(delta === "") {
             return [
-                "R_BSS(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") = ",
-                "Para representar el numero ingresado, se multiplica por 2^" + getBitsF("inputPtF") + ": " + num + " * 2^" + getBitsF("inputPtF") + " = " + (num * Math.pow(2, getBitsF("inputPtF"))) + "\n",
-                (is_float((num * Math.pow(2, getBitsF("inputPtF")))) ? "El resultado debe ser redondeado a " + Math.round(num * Math.pow(2, getBitsF("inputPtF"))) + "\n" : "") +
-                "se procede a representar el numero ajustado en BSS:\n",
-                suceciveDiv(Math.round(num * Math.pow(2, getBitsF("inputPtF")))),
-                "Resultado: R_BSS(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") = " +
-                    Math.round(num * Math.pow(2, getBitsF("inputPtF"))).toString(2).padStart(nBits, '0')];
+                "R_Exc(" + nBits + ", 0," + getBitsF("inputPtF") + ")_(" + num + ") =",
+                "\\text{Al numero ingresado se le suma el delta: } ", 
+                num + " + " + delta + " = " + (num + delta).toFixed(2) + "\n",
+                "\\text{Luego se multiplica por } 2^" + getBitsF("inputPtF") + ": ", 
+                (num + delta).toFixed(2) + " * 2^" + getBitsF("inputPtF") + " = " + adjustedNum.toFixed(2) + "\n",
+                (is_float(adjustedNum) ? "\\text{El resultado debe ser redondeado a: }" + Math.round(adjustedNum) + "\n" : ""),
+                "\\text{Se procede a representar el numero ajustado en BSS:}\n",
+                "R_{BSS(" + (nBits) + ")} (" + Math.round(adjustedNum) + ")",
+                ["\\text{Mediante divisiones sucesivas}", suceciveDiv(Math.round(adjustedNum))],
+                "R_{BSS(" + (nBits) + ")} (" + Math.round(adjustedNum) + ") = "+
+                    Math.round(adjustedNum).toString(2).padStart(nBits, '0'), 
+                "Resultado: R_{Exc(" + nBits + ", " + getBitsF("inputPtF") + ")}(" + num + ") = " +
+                    Math.round(adjustedNum).toString(2).padStart(nBits, '0')];
         }
         let adjustedNum = (num + delta) * Math.pow(2, getBitsF("inputPtF"));
         if (adjustedNum < 0) {
             return ["fuera de rango(minimo valor Representable = 0 + delta)"];
         }
         return [
-            "R_Exc(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") =",
-            "Al numero ingresado se le suma el delta: " + num + " + " + delta + " = " + (num + delta).toFixed(2) + "\n",
-            "Luego se multiplica por 2^" + getBitsF("inputPtF") + ": " + (num + delta).toFixed(2) + " * 2^" + getBitsF("inputPtF") + " = " + adjustedNum.toFixed(2) + "\n",
-            (is_float(adjustedNum) ? "El resultado debe ser redondeado a " + Math.round(adjustedNum) + "\n" : ""),
-            "se procede a representar el numero ajustado en BSS:\n",
-            suceciveDiv(Math.round(adjustedNum)),
-            "Resultado: R_Exc(" + nBits + ", " + getBitsF("inputPtF") + ")_(" + num + ") = " +
+            "R_Exc(" + nBits + ", "+delta+", " + getBitsF("inputPtF") + ")_(" + num + ") =",
+            "\\text{Al numero ingresado se le suma el delta: } ", 
+            num + " + " + delta + " = " + (num + delta).toFixed(2) + "\n",
+            "\\text{Luego se multiplica por } 2^" + getBitsF("inputPtF") + ": ", 
+            (num + delta).toFixed(2) + " * 2^" + getBitsF("inputPtF") + " = " + adjustedNum.toFixed(2) + "\n",
+            (is_float(adjustedNum) ? "\\text{El resultado debe ser redondeado a: }" + Math.round(adjustedNum) + "\n" : ""),
+            "\\text{Se procede a representar en BSS:}\n",
+            "R_{BSS(" + (nBits) + ")} (" + Math.round(adjustedNum) + ")",
+            ["\\text{Mediante divisiones sucesivas}", suceciveDiv(Math.round(adjustedNum))],
+            "R_{BSS(" + (nBits) + ")} (" + Math.round(adjustedNum) + ") = "+
+                Math.round(adjustedNum).toString(2).padStart(nBits, '0'), 
+            "Resultado: R_{Exc(" + nBits + ", " + getBitsF("inputPtF") + ")}(" + num + ") = " +
                 Math.round(adjustedNum).toString(2).padStart(nBits, '0')];
     }
-    return "-";
 }
 
-// interpretacion
+// INTERPRETACION
 fromBSS = (chain, nBits) => {
     let teorema = "";
     let aplicado = "";
